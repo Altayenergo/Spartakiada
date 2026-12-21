@@ -312,9 +312,23 @@ let notifiedMatches = new Set(JSON.parse(localStorage.getItem('notifiedMatches')
 let lastScores = {};
 
 function checkFirstLaunch() {
-  if (selectedTeams.length === 0) showTeamSelect();
-  else startTracking();
-  showDownloadButton();
+  // Проверяем есть ли команды в базе
+  db.collection("teams").get().then(snap => {
+    if (snap.empty) {
+      // Команд нет — сразу показываем сайт + подсказку
+      document.getElementById('team-select-screen').style.display = 'none';
+      showDownloadButton();
+      // Показываем подсказку
+      setTimeout(() => {
+        alert('👋 Добро пожаловать!\n\nСначала добавь команды через админку:\n1. Нажми "🔧 Админ" в меню\n2. Пароль: admin2026\n3. Добавь ПО и игроков\n4. После этого выбери команды для отслеживания');
+      }, 1000);
+    } else {
+      // Команды есть — показываем выбор
+      if (selectedTeams.length === 0) showTeamSelect();
+      else startTracking();
+      showDownloadButton();
+    }
+  });
 }
 
 async function showTeamSelect() {
