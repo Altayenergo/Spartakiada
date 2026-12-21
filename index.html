@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Спартакиада Энергетиков 2027</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Спартакиада">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+body{background:#0f172a;color:white;margin:0;padding:0}
+.gradient-bg{background:linear-gradient(135deg,#2563eb 0%,#1e40af 100%)}
+.glass-effect{background:rgba(59,130,246,0.2);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15)}
+.nav-btn{transition:all 0.2s;padding:0.5rem 0.8rem;border-radius:0.5rem;font-weight:600;font-size:0.75rem;white-space:nowrap;border:none;background:transparent;color:#94a3b8;cursor:pointer;touch-action:manipulation}
+.nav-btn.active{background:#2563eb;color:white}
+.nav-btn:hover{color:white}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.98);z-index:100;overflow-y:auto;pointer-events:none}
+.modal.active{display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.form-input{background:rgba(30,41,59,0.8);border:1px solid rgba(59,130,246,0.5);color:white;border-radius:0.5rem;padding:0.75rem;width:100%;font-size:14px}
+.form-input:focus{outline:none;border-color:#3b82f6}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 30px rgba(234,179,8,0.5)}50%{box-shadow:0 0 40px rgba(234,179,8,0.8)}}
+.live-badge{background:#ef4444;color:white;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;animation:pulse 1.5s infinite;display:inline-flex;align-items:center;gap:4px}
+.final-badge{background:linear-gradient(135deg,#eab308,#ca8a04);color:#000;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:900;animation:pulse 1.5s infinite;display:inline-flex;align-items:center;gap:6px;box-shadow:0 0 20px rgba(234,179,8,0.6)}
+.third-badge{background:linear-gradient(135deg,#f97316,#ea580c);color:white;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:900;display:inline-flex;align-items:center;gap:6px}
+.scorer-card{background:linear-gradient(135deg,#1e3a8a 0%,#1e40af 100%);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;display:flex;align-items:center;gap:20px;cursor:pointer;transition:all 0.3s}
+.scorer-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(30,58,138,0.5)}
+.scorer-photo{width:120px;height:120px;background:#3b82f6;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:48px;flex-shrink:0;overflow:hidden;border:3px solid rgba(255,255,255,0.2)}
+.scorer-photo img{width:100%;height:100%;object-fit:cover}
+.scorer-info{flex:1;min-width:0}
+.scorer-name{font-size:24px;font-weight:900;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorer-team{font-size:14px;color:#94a3b8;margin-bottom:8px}
+.scorer-sports{display:flex;flex-wrap:wrap;gap:6px}
+.sport-badge{background:rgba(59,130,246,0.3);color:#60a5fa;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600}
+.scorer-goals{text-align:right;flex-shrink:0;min-width:80px}
+.scorer-goals-number{font-size:48px;font-weight:900;color:#fbbf24;line-height:1}
+.scorer-goals-label{font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:600}
+.live-match-card{background:linear-gradient(145deg,#1e293b 0%,#334155 100%);border:2px solid #ef4444;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 0 20px rgba(239,68,68,0.3);cursor:pointer}
+.live-match-card.final-live{border:3px solid #eab308;background:linear-gradient(145deg,#422006 0%,#1e1b0a 100%);box-shadow:0 0 30px rgba(234,179,8,0.5);animation:goldPulse 2s infinite}
+.live-match-card.third-live{border:3px solid #f97316;background:linear-gradient(145deg,#431407 0%,#1c1209 100%);box-shadow:0 0 25px rgba(249,115,22,0.4)}
+.live-match-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-match-team{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.live-match-team-name{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-match-team-logo{width:40px;height:40px;background:#2563eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0}
+.live-match-score-box{flex-shrink:0;text-align:center;min-width:90px}
+.live-match-score{font-size:28px;font-weight:900;font-family:'Courier New',monospace;color:#ef4444}
+.match-card{background:linear-gradient(145deg,#1e293b 0%,#334155 100%);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+.match-card.live-match{border-color:#ef4444;box-shadow:0 0 15px rgba(239,68,68,0.3)}
+.match-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.match-team{flex:1;display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.match-team:hover{background:rgba(59,130,246,0.1);border-radius:8px;padding:4px 8px;margin:-4px -8px}
+.match-team-name{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match-team-logo{width:36px;height:36px;background:#2563eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex-shrink:0}
+.match-score-box{flex-shrink:0;text-align:center;min-width:80px}
+.match-score{font-size:24px;font-weight:900;font-family:'Courier New',monospace;color:white}
+.bracket-wrapper{overflow-x:auto;padding:20px;-webkit-overflow-scrolling:touch}
+.bracket{display:flex;align-items:center;gap:0;min-width:max-content;position:relative}
+.bracket-round{display:flex;flex-direction:column;justify-content:space-around;gap:20px;min-width:240px;padding:0 10px;position:relative}
+.bracket-round-title{text-align:center;font-size:14px;font-weight:900;color:#60a5fa;margin-bottom:20px;letter-spacing:2px;text-transform:uppercase}
+.bracket-match-wrapper{position:relative;flex:1;display:flex;align-items:center}
+.bracket-match{background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #2563eb;border-radius:12px;overflow:hidden;cursor:pointer;width:100%;position:relative;z-index:2;transition:all 0.2s}
+.bracket-match:hover{border-color:#60a5fa;transform:scale(1.02);box-shadow:0 4px 12px rgba(37,99,235,0.3)}
+.bracket-match.final-match{border:3px solid #eab308;background:linear-gradient(145deg,#422006,#1e1b0a);box-shadow:0 0 25px rgba(234,179,8,0.4)}
+.bracket-match.third-match{border:2px solid #f97316;background:linear-gradient(145deg,#431407,#1c1209)}
+.bracket-team{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.bracket-team:last-child{border-bottom:none}
+.bracket-team.winner{background:rgba(16,185,129,0.2);border-left:4px solid #10b981}
+.bracket-team.loser{opacity:0.5}
+.roster-player-card{background:rgba(59,130,246,0.15);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.roster-player-photo{width:50px;height:50px;background:#2563eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
+.roster-player-photo img{width:100%;height:100%;object-fit:cover}
+.stats-table{width:100%;border-collapse:collapse;font-size:13px}
+.stats-table th,.stats-table td{padding:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1)}
+.stats-table th{background:rgba(59,130,246,0.3);font-weight:600;font-size:11px;color:#94a3b8}
+.stats-table tr{cursor:pointer;transition:background 0.2s}
+.stats-table tbody tr:hover{background:rgba(59,130,246,0.2)}
+.event-item{padding:8px;background:rgba(30,41,59,0.8);border-radius:6px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.event-minute{background:#2563eb;color:white;padding:2px 8px;border-radius:4px;font-weight:bold;font-size:12px;min-width:40px;text-align:center}
+.event-goal{border-left:3px solid #10b981}
+.event-yellow{border-left:3px solid #fbbf24}
+.event-red{border-left:3px solid #ef4444}
+.section-title{font-size:20px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.photo-preview{width:100px;height:100px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden;border:2px solid #2563eb}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;border:2px solid transparent}
+.filter-chip.active{border-color:#3b82f6}
+.filter-chip.po-chip{background:rgba(59,130,246,0.2);color:#60a5fa}
+.filter-chip.po-chip.active{background:#2563eb;color:white}
+.filter-chip.sport-chip{background:rgba(16,185,129,0.2);color:#6ee7b7}
+.filter-chip.sport-chip.active{background:#10b981;color:white}
+.achievement-badge{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#000;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;margin:3px}
+.achievement-badge.silver{background:linear-gradient(135deg,#94a3b8,#64748b);color:white}
+.achievement-badge.bronze{background:linear-gradient(135deg,#d97706,#b45309);color:white}
+.team-profile-header{background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);border-radius:16px 16px 0 0;padding:24px;display:flex;align-items:center;gap:20px}
+.team-profile-logo{width:80px;height:80px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;flex-shrink:0;border:3px solid rgba(255,255,255,0.3)}
+.team-profile-name{font-size:28px;font-weight:900;margin-bottom:4px}
+.team-profile-sub{font-size:14px;opacity:0.9}
+.team-stat-card{background:rgba(30,41,59,0.6);border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,255,255,0.05)}
+.team-stat-value{font-size:32px;font-weight:900;margin-bottom:4px}
+.team-stat-label{font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px}
+.team-stat-card.gold .team-stat-value{color:#fbbf24}
+.team-stat-card.silver .team-stat-value{color:#94a3b8}
+.team-stat-card.bronze .team-stat-value{color:#d97706}
+.team-stat-card.blue .team-stat-value{color:#60a5fa}
+.player-row{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(30,41,59,0.4);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:background 0.2s}
+.player-row:hover{background:rgba(30,41,59,0.7)}
+.player-number{width:44px;height:44px;background:#2563eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
+.player-info{flex:1}
+.player-name{font-weight:700;font-size:15px}
+.player-meta{font-size:12px;color:#94a3b8;margin-top:2px}
+.player-stats{display:flex;gap:12px;font-size:13px}
+.player-stat{display:flex;align-items:center;gap:4px}
+.spartakiada-selector{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.spartakiada-btn{background:rgba(59,130,246,0.2);color:#94a3b8;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;transition:all 0.2s;border:2px solid transparent}
+.spartakiada-btn:hover{background:rgba(59,130,246,0.3);color:white}
+.spartakiada-btn.active{background:#2563eb;color:white;border-color:#60a5fa}
+.team-select-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.98);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.team-select-modal{background:#1e293b;border-radius:20px;padding:30px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #2563eb}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.team-card{background:#0f172a;border:2px solid #334155;border-radius:12px;padding:15px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative}
+.team-card:hover{border-color:#2563eb}
+.team-card.selected{border-color:#10b981;background:rgba(16,185,129,0.1)}
+.team-card .team-logo{width:50px;height:50px;background:#2563eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;margin:0 auto 8px}
+.team-card .check-mark{position:absolute;top:8px;right:8px;width:24px;height:24px;background:#10b981;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:bold;color:white}
+.team-card.selected .check-mark{display:flex}
+.apk-download{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100}
+.apk-btn{background:linear-gradient(135deg,#10b981,#059669);color:white;padding:15px 30px;border-radius:50px;text-decoration:none;font-weight:700;box-shadow:0 4px 20px rgba(16,185,129,0.4);display:block;white-space:nowrap}
+.ios-instruction{background:#1e293b;border:2px solid #2563eb;border-radius:16px;padding:20px;max-width:320px;text-align:center}
+.ios-instruction h3{margin:0 0 10px 0;font-size:16px}
+.ios-instruction p{margin:5px 0;font-size:13px;color:#94a3b8}
+</style>
+</head>
+<body class="min-h-screen pb-20">
+
+<div id="sync-indicator" class="fixed top-3 right-3 bg-green-600 text-white px-3 py-1.5 rounded-full text-xs font-bold z-50 flex items-center gap-2 shadow-lg" style="display:none">
+<div class="w-2 h-2 bg-white rounded-full animate-pulse"></div> LIVE
+</div>
+
+<header class="gradient-bg border-b border-blue-800/50 sticky top-0 z-30">
+<div class="max-w-7xl mx-auto px-4 py-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3" onclick="showPage('home')">
+<div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-lg"><span class="text-xl">⚡</span></div>
+<div>
+<h1 class="text-lg md:text-2xl font-black tracking-tight leading-tight">СПАРТАКИАДА</h1>
+<p class="text-blue-200 text-[10px] md:text-xs font-medium">X СПАРТАКИАДА • 2027 • LIVE</p>
+</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] text-blue-200">Команд</div>
+<div class="text-xl font-bold" id="teams-count">0</div>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-[60px] z-40">
+<div class="max-w-7xl mx-auto px-2">
+<div class="flex gap-1 py-2 overflow-x-auto">
+<button onclick="showPage('home')" id="btn-home" class="nav-btn active">🏠 Главная</button>
+<button onclick="showPage('history')" id="btn-history" class="nav-btn">📅 История</button>
+<button onclick="showPage('register-team')" id="btn-register-team" class="nav-btn text-green-400">📝 Регистрация</button>
+<button onclick="showPage('rosters')" id="btn-rosters" class="nav-btn">📋 Заявки</button>
+<button onclick="showPage('overall')" id="btn-overall" class="nav-btn">🏆 Зачёт</button>
+<button onclick="showPage('football')" id="btn-football" class="nav-btn">⚽</button>
+<button onclick="showPage('volleyball')" id="btn-volleyball" class="nav-btn">🏐</button>
+<button onclick="showPage('basketball')" id="btn-basketball" class="nav-btn">🏀</button>
+<button onclick="showPage('tennis')" id="btn-tennis" class="nav-btn">🏓</button>
+<button onclick="showPage('darts')" id="btn-darts" class="nav-btn">🎯</button>
+<button onclick="showPage('ring')" id="btn-ring" class="nav-btn">🏀</button>
+<button onclick="showPage('rope')" id="btn-rope" class="nav-btn">🪢</button>
+<button onclick="showAdminLogin()" id="btn-admin" class="nav-btn text-blue-400">🔧 Админ</button>
+</div>
+</div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+<div id="page-home" class="page-content space-y-6">
+<div><h2 class="section-title"><span class="live-badge">🔴 LIVE</span><span>Сейчас играют</span></h2><div id="live-matches-container"><p class="text-slate-400 text-center py-8">Сейчас нет LIVE матчей</p></div></div>
+<div><h2 class="section-title">📅 Ближайшие матчи</h2><div id="upcoming-matches-container"><p class="text-slate-400 text-center py-4">Нет запланированных матчей</p></div></div>
+<div><h2 class="section-title">🔥 Лучшие по очкам</h2><div id="scorers-by-sport" class="space-y-4"><p class="text-slate-400 text-center py-8">Пока нет результатов</p></div></div>
+</div>
+
+<div id="page-history" class="page-content hidden">
+<div class="glass-effect rounded-2xl p-4 md:p-6">
+<div class="text-center mb-6"><h2 class="text-2xl md:text-3xl font-black mb-2">🏆 История Спартакиад</h2><p class="text-slate-400">Выберите спартакиаду для просмотра результатов</p></div>
+<div class="spartakiada-selector" id="spartakiada-selector">
+<button class="spartakiada-btn" onclick="selectSpartakiada('I')">I</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('II')">II</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('III')">III</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('IV')">IV</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('V')">V</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('VI')">VI</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('VII')">VII</button>
+<button class="spartakiada-btn" onclick="selectSpartakiada('VIII')">VIII</button>
+<button class="spartakiada-btn active" onclick="selectSpartakiada('IX')">IX</button>
+</div>
+<div id="history-overall-container"></div>
+</div>
+</div>
+
+<div id="page-register-team" class="page-content hidden">
+<div class="glass-effect rounded-2xl p-4 md:p-6">
+<h2 class="text-xl md:text-2xl font-bold mb-2">📝 Регистрация команды</h2>
+<p class="text-slate-400 text-sm mb-6">Заполните данные команды и добавьте игроков. Фото обязательно!</p>
+<div class="space-y-4">
+<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="font-bold mb-3">1. Данные команды</h3><input type="text" id="reg-team-name" placeholder="Название ПО/команды" class="form-input mb-3"><input type="text" id="reg-team-short" placeholder="Короткое название (2-4 буквы)" class="form-input mb-3" maxlength="4"><input type="text" id="reg-team-password" placeholder="Пароль для входа (придумайте)" class="form-input mb-3"></div>
+<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="font-bold mb-3">2. Добавить игрока</h3><input type="text" id="reg-player-name" placeholder="Фамилия Имя" class="form-input mb-3"><input type="text" id="reg-player-position" placeholder="Должность" class="form-input mb-3"><input type="number" id="reg-player-number" placeholder="Номер на футболке" class="form-input mb-3" min="1" max="99"><div class="mb-3"><label class="block text-sm text-slate-400 mb-2">Фото игрока (ОБЯЗАТЕЛЬНО) 📸</label><input type="file" id="reg-player-photo" accept="image/*" class="form-input mb-2"><div id="photo-preview" class="photo-preview hidden"></div><p class="text-xs text-slate-500">Без фото игрок не будет добавлен!</p></div><div class="mb-3"><label class="text-xs text-slate-400 block mb-2">Виды спорта (макс. 3):</label><div class="grid grid-cols-2 gap-2"><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="football" class="reg-sport-checkbox"> ⚽ Футбол</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="volleyball" class="reg-sport-checkbox"> 🏐 Волейбол</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="basketball" class="reg-sport-checkbox"> 🏀 Баскетбол</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="tennis-m" class="reg-sport-checkbox"> 🏓 Теннис М</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="tennis-w" class="reg-sport-checkbox"> 🏓 Теннис Ж</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="darts" class="reg-sport-checkbox"> 🎯 Дартс</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="ring" class="reg-sport-checkbox"> 🏀 Броски</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" value="rope" class="reg-sport-checkbox"> 🪢 Канат</label></div></div><button onclick="addRegPlayer()" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-bold mb-3">➕ Добавить игрока в заявку</button></div>
+<div id="reg-players-list" class="space-y-2"></div>
+<button onclick="submitTeamRegistration()" class="w-full bg-green-600 hover:bg-green-700 py-4 rounded-lg font-bold text-lg">✅ Зарегистрировать команду</button>
+</div>
+</div>
+</div>
+
+<div id="page-rosters" class="page-content hidden">
+<div class="glass-effect rounded-2xl p-4 md:p-6">
+<h2 class="text-xl md:text-2xl font-bold mb-4">📋 Заявки команд</h2>
+<div class="mb-4"><div class="text-sm text-slate-400 mb-2 font-bold">🏢 Выберите ПО (можно несколько):</div><div id="po-filters" class="flex flex-wrap gap-2"></div></div>
+<div class="mb-4"><div class="text-sm text-slate-400 mb-2 font-bold">🏆 Выберите вид спорта (можно несколько):</div><div id="sport-filters" class="flex flex-wrap gap-2"></div></div>
+<div id="rosters-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+</div>
+</div>
+
+<div id="page-overall" class="page-content hidden">
+<div class="glass-effect rounded-2xl overflow-hidden">
+<div class="p-4 md:p-6 border-b border-slate-700"><h2 class="text-xl md:text-2xl font-bold">🏆 Общий зачёт ПО</h2><p class="text-slate-400 text-sm mt-1">Нажмите на команду для подробной статистики</p></div>
+<div class="overflow-x-auto">
+<table class="stats-table min-w-[600px]">
+<thead><tr><th>#</th><th class="text-left">ПО</th><th>⚽</th><th>🏐</th><th>🏀</th><th>🏓</th><th>🎯</th><th>🏀</th><th>🪢</th><th class="text-yellow-400">СУММА</th></tr></thead>
+<tbody id="overall-body"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="page-football" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">⚽</div><h2 class="text-xl md:text-2xl font-bold">Мини-футбол</h2></div><div id="football-groups" class="space-y-4 mb-6"></div><div id="football-playoff"></div></div></div>
+<div id="page-volleyball" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🏐</div><h2 class="text-xl md:text-2xl font-bold">Волейбол</h2></div><div id="volleyball-groups" class="space-y-4 mb-6"></div><div id="volleyball-playoff"></div></div></div>
+<div id="page-basketball" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🏀</div><h2 class="text-xl md:text-2xl font-bold">Баскетбол 3x3</h2></div><div id="basketball-groups" class="space-y-4 mb-6"></div><div id="basketball-playoff"></div></div></div>
+<div id="page-tennis" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🏓</div><h2 class="text-xl md:text-2xl font-bold">Настольный теннис</h2></div><div class="grid md:grid-cols-2 gap-4"><div><h3 class="text-lg font-bold mb-3 text-center text-blue-400">МУЖСКАЯ ЛИГА</h3><div id="tennis-m-table"></div></div><div><h3 class="text-lg font-bold mb-3 text-center text-pink-400">ЖЕНСКАЯ ЛИГА</h3><div id="tennis-w-table"></div></div></div></div></div>
+<div id="page-darts" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🎯</div><h2 class="text-xl md:text-2xl font-bold">Дартс</h2></div><div id="darts-playoff"></div></div></div>
+<div id="page-ring" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🏀</div><h2 class="text-xl md:text-2xl font-bold">Броски в кольцо</h2></div><div id="ring-playoff"></div></div></div>
+<div id="page-rope" class="page-content hidden"><div class="glass-effect rounded-2xl p-4 md:p-6"><div class="text-center mb-4"><div class="text-4xl mb-2">🪢</div><h2 class="text-xl md:text-2xl font-bold">Перетягивание каната</h2><p class="text-slate-400 text-sm">Финал спартакиады</p></div><div id="rope-playoff"></div></div></div>
+
+<div id="page-admin" class="page-content hidden">
+<div class="bg-gradient-to-br from-blue-900 to-black rounded-2xl p-4 md:p-6 border-2 border-blue-600">
+<div class="flex justify-between items-center mb-4"><h2 class="text-xl md:text-2xl font-black text-blue-400">🔧 АДМИНИСТРАТОР</h2><button onclick="logout()" class="text-red-400 text-sm">Выйти</button></div>
+<div class="grid md:grid-cols-2 gap-4 mb-4">
+<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="font-bold mb-2">➕ Добавить ПО</h3><input type="text" id="admin-po-name" placeholder="Название" class="form-input mb-2"><input type="text" id="admin-po-short" placeholder="Код (2-4 буквы)" class="form-input mb-2" maxlength="4"><button onclick="adminAddPO()" class="w-full bg-blue-600 py-2 rounded-lg font-bold">Добавить</button></div>
+<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="font-bold mb-2">👤 Добавить игрока к ПО</h3><select id="admin-add-player-po" class="form-input mb-2"></select><input type="text" id="admin-add-player-name" placeholder="Фамилия Имя" class="form-input mb-2"><input type="text" id="admin-add-player-position" placeholder="Должность" class="form-input mb-2"><input type="number" id="admin-add-player-number" placeholder="Номер на футболке" class="form-input mb-2" min="1" max="99"><input type="text" id="admin-add-player-photo" placeholder="URL фото (необязательно)" class="form-input mb-2"><div class="mb-2"><label class="text-xs text-slate-400 block mb-1">Виды спорта (макс. 3):</label><div class="grid grid-cols-2 gap-1"><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="football" class="admin-sport-checkbox"> ⚽ Футбол</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="volleyball" class="admin-sport-checkbox"> 🏐 Волейбол</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="basketball" class="admin-sport-checkbox"> 🏀 Баскетбол</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="tennis-m" class="admin-sport-checkbox"> 🏓 Теннис М</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="tennis-w" class="admin-sport-checkbox"> 🏓 Теннис Ж</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="darts" class="admin-sport-checkbox"> 🎯 Дартс</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="ring" class="admin-sport-checkbox"> 🏀 Броски</label><label class="flex items-center gap-1 text-xs"><input type="checkbox" value="rope" class="admin-sport-checkbox"> 🪢 Канат</label></div></div><button onclick="adminAddPlayerToPO()" class="w-full bg-green-600 py-2 rounded-lg font-bold">Добавить игрока</button></div>
+</div>
+<div class="bg-slate-800/50 rounded-xl p-4 mb-4 border-2 border-yellow-600/30"><h3 class="font-bold mb-2 text-yellow-400">🏆 Добавить достижение ПО</h3><select id="admin-achievement-po" class="form-input mb-2"></select><input type="text" id="admin-achievement-title" placeholder="Например: Победитель Спартакиады" class="form-input mb-2"><select id="admin-achievement-spartakiada" class="form-input mb-2"><option value="I">I Спартакиада</option><option value="II">II Спартакиада</option><option value="III">III Спартакиада</option><option value="IV">IV Спартакиада</option><option value="V">V Спартакиада</option><option value="VI">VI Спартакиада</option><option value="VII">VII Спартакиада</option><option value="VIII">VIII Спартакиада</option><option value="IX">IX Спартакиада</option><option value="X">X Спартакиада (2027)</option></select><select id="admin-achievement-type" class="form-input mb-2"><option value="gold">🥇 Золото (1 место)</option><option value="silver">🥈 Серебро (2 место)</option><option value="bronze">🥉 Бронза (3 место)</option></select><button onclick="adminAddAchievement()" class="w-full bg-yellow-600 py-2 rounded-lg font-bold">Добавить достижение</button></div>
+<div class="bg-slate-800/50 rounded-xl p-4 mb-4"><h3 class="font-bold mb-2">⚽ Создать группу</h3><select id="admin-group-sport" class="form-input mb-2"><option value="football">⚽ Футбол</option><option value="volleyball">🏐 Волейбол</option><option value="basketball">🏀 Баскетбол</option></select><select id="admin-group-spartakiada" class="form-input mb-2"><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option><option value="VI">VI</option><option value="VII">VII</option><option value="VIII">VIII</option><option value="IX" selected>IX</option><option value="X">X (2027)</option></select><input type="text" id="admin-group-name" placeholder="Название группы (A, B...)" class="form-input mb-2"><div id="admin-group-teams" class="mb-2"></div><button onclick="adminAddGroup()" class="w-full bg-purple-600 py-2 rounded-lg font-bold">Создать группу</button></div>
+<div class="bg-slate-800/50 rounded-xl p-4 mb-4 border-2 border-yellow-600/30"><h3 class="font-bold mb-2 text-yellow-400">🏆 Создать матч плей-офф</h3><select id="admin-playoff-sport" class="form-input mb-2"><option value="football">⚽ Футбол</option><option value="volleyball">🏐 Волейбол</option><option value="basketball">🏀 Баскетбол</option><option value="tennis-m">🏓 Теннис М</option><option value="tennis-w">🏓 Теннис Ж</option><option value="darts">🎯 Дартс</option><option value="ring">🏀 Броски</option><option value="rope">🪢 Канат</option></select><select id="admin-playoff-round" class="form-input mb-2"><option value="eighth">1/8 финала</option><option value="quarter">1/4 финала</option><option value="semi">1/2 финала</option><option value="third">Матч за 3 место</option><option value="final">🏆 ФИНАЛ</option></select><select id="admin-playoff-team1" class="form-input mb-2"></select><select id="admin-playoff-team2" class="form-input mb-2"></select><select id="admin-match-spartakiada" class="form-input mb-2"><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option><option value="VI">VI</option><option value="VII">VII</option><option value="VIII">VIII</option><option value="IX" selected>IX</option><option value="X">X (2027)</option></select><input type="datetime-local" id="admin-playoff-time" class="form-input mb-2"><button onclick="adminAddPlayoffMatch()" class="w-full bg-yellow-600 py-2 rounded-lg font-bold">Создать матч</button></div>
+<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="font-bold mb-2">📋 Список ПО и игроков</h3><div id="admin-po-list" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+</div>
+</div>
+
+</main>
+
+<!-- Экран выбора команд -->
+<div id="team-select-screen" class="team-select-overlay" style="display:none;">
+<div class="team-select-modal">
+<h2 style="text-align:center;font-size:24px;margin-bottom:10px;">⚡ Выберите команды</h2>
+<p style="text-align:center;color:#94a3b8;margin-bottom:20px;">Выберите до 3 команд для отслеживания</p>
+<div id="teams-list" class="teams-grid"></div>
+<div style="text-align:center;margin-bottom:15px;font-size:16px;">Выбрано: <span id="selected-count">0</span> / 3</div>
+<button onclick="saveSelectedTeams()" style="width:100%;padding:15px;background:#2563eb;color:white;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;">✅ Сохранить и начать</button>
+</div>
+</div>
+
+<!-- Кнопка скачивания -->
+<div id="download-section" class="apk-download" style="display:none;"></div>
+
+<div id="team-profile-modal" class="modal"><div class="bg-slate-900 rounded-2xl max-w-3xl w-full relative m-4 max-h-[90vh] overflow-y-auto border border-slate-700"><button onclick="closeModal('team-profile-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl z-10">&times;</button><div id="team-profile-content"></div></div></div>
+<div id="match-protocol-modal" class="modal"><div class="glass-effect rounded-2xl max-w-2xl w-full p-4 md:p-6 relative m-4"><button onclick="closeModal('match-protocol-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl">&times;</button><h3 class="text-xl md:text-2xl font-bold mb-4 text-center text-blue-400">📋 Протокол матча</h3><div id="match-protocol-content"></div></div></div>
+<div id="match-score-modal" class="modal"><div class="glass-effect rounded-2xl max-w-2xl w-full p-4 md:p-6 relative m-4"><button onclick="closeModal('match-score-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl">&times;</button><h3 class="text-xl md:text-2xl font-bold mb-4 text-center text-emerald-400">✏️ Редактирование матча</h3><div id="match-score-content"></div></div></div>
+<div id="player-card-modal" class="modal"><div class="glass-effect rounded-2xl max-w-sm w-full p-6 relative m-4"><button onclick="closeModal('player-card-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl">&times;</button><div id="player-card-content"></div></div></div>
+<div id="scorers-table-modal" class="modal"><div class="glass-effect rounded-2xl max-w-2xl w-full p-4 md:p-6 relative m-4 max-h-[90vh] overflow-y-auto"><button onclick="closeModal('scorers-table-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl">&times;</button><h3 class="text-xl md:text-2xl font-bold mb-4 text-center text-yellow-400" id="scorers-table-title">Таблица лучших</h3><div id="scorers-table-content"></div></div></div>
+<div id="admin-login-modal" class="modal"><div class="glass-effect rounded-2xl max-w-md w-full p-6 relative m-4"><button onclick="closeModal('admin-login-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl">&times;</button><h3 class="text-xl font-bold mb-4 text-center text-blue-400">🔧 Вход для администратора</h3><input type="password" id="admin-password" placeholder="Пароль" class="form-input mb-4"><button onclick="loginAdmin()" class="w-full bg-blue-600 py-3 rounded-lg font-bold">Войти</button></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyAE0hNKBvJqOTexszcff1qgQ-4CPb7JooI",authDomain:"spartakiada-c8a87.firebaseapp.com",projectId:"spartakiada-c8a87",storageBucket:"spartakiada-c8a87.firebasestorage.app",messagingSenderId:"74448700235",appId:"1:74448700235:web:f95ab745b92aa659ec9ece"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+let teams=[],players=[],matches=[],groups=[];
+let isAdmin=false,regPlayers=[],currentMatchEvents=[];
+let selectedPOFilters=new Set(),selectedSportFilters=new Set();
+let currentSpartakiada='IX';
+const ADMIN_PASSWORD="admin2026";
+const SPORT_NAMES={'football':'⚽ Футбол','volleyball':'🏐 Волейбол','basketball':'🏀 Баскетбол','tennis-m':'🏓 Теннис (М)','tennis-w':'🏓 Теннис (Ж)','darts':'🎯 Дартс','ring':'🏀 Броски','rope':'🪢 Канат'};
+const SPORT_FULL_NAMES={'football':'Мини-футбол','volleyball':'Волейбол','basketball':'Баскетбол','tennis-m':'Теннис (М)','tennis-w':'Теннис (Ж)','darts':'Дартс','ring':'Броски','rope':'Канат'};
+const STAT_LABELS={'football':'голов','volleyball':'очков','basketball':'очков','darts':'очков','ring':'очков','rope':'побед'};
+
+// ===== PWA + УВЕДОМЛЕНИЯ =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW OK')).catch(err => console.log('SW err:', err));
+}
+
+let selectedTeams = JSON.parse(localStorage.getItem('selectedTeams') || '[]');
+let notifiedMatches = new Set(JSON.parse(localStorage.getItem('notifiedMatches') || '[]'));
+let lastScores = {};
+
+function checkFirstLaunch() {
+  if (selectedTeams.length === 0) showTeamSelect();
+  else startTracking();
+  showDownloadButton();
+}
+
+async function showTeamSelect() {
+  const screen = document.getElementById('team-select-screen');
+  const list = document.getElementById('teams-list');
+  screen.style.display = 'flex';
+  const teamsSnap = await db.collection("teams").get();
+  const teams = teamsSnap.docs.map(d => ({id: d.id, ...d.data()}));
+  list.innerHTML = teams.map(t => `
+    <div class="team-card ${selectedTeams.includes(t.id) ? 'selected' : ''}" onclick="toggleTeam('${t.id}', this)">
+      <div class="team-logo">${t.shortName}</div>
+      <div style="font-size:13px;font-weight:600;">${t.name}</div>
+      <div class="check-mark">✓</div>
+    </div>
+  `).join('');
+}
+
+function toggleTeam(teamId, element) {
+  if (selectedTeams.includes(teamId)) {
+    selectedTeams = selectedTeams.filter(id => id !== teamId);
+    element.classList.remove('selected');
+  } else {
+    if (selectedTeams.length >= 3) { alert('Можно выбрать максимум 3 команды!'); return; }
+    selectedTeams.push(teamId);
+    element.classList.add('selected');
+  }
+  document.getElementById('selected-count').textContent = selectedTeams.length;
+}
+
+async function saveSelectedTeams() {
+  if (selectedTeams.length === 0) { alert('Выберите хотя бы одну команду!'); return; }
+  localStorage.setItem('selectedTeams', JSON.stringify(selectedTeams));
+  document.getElementById('team-select-screen').style.display = 'none';
+  startTracking();
+  await requestNotificationPermission();
+}
+
+async function requestNotificationPermission() {
+  try {
+    if ('Notification' in window) {
+      const perm = await Notification.requestPermission();
+      console.log('Notification:', perm);
+    }
+  } catch(e) { console.log('Notification error:', e); }
+}
+
+function sendNotification(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', vibrate: [200,100,200] });
+  }
+}
+
+function startTracking() {
+  db.collection("matches").onSnapshot(snapshot => {
+    snapshot.docChanges().forEach(change => {
+      const match = change.doc.data();
+      const matchId = change.doc.id;
+      const sport = match.sport;
+      const myTeamId = selectedTeams.find(t => t === match.team1 || t === match.team2);
+      if (!myTeamId) return;
+      const isTeam1 = myTeamId === match.team1;
+      const opponentId = isTeam1 ? match.team2 : match.team1;
+      const myScore = isTeam1 ? match.score1 : match.score2;
+      const oppScore = isTeam1 ? match.score2 : match.score1;
+      getTeamName(myTeamId).then(myName => {
+        getTeamName(opponentId).then(oppName => {
+          const sportName = getSportName(sport);
+          if (match.status === 'upcoming' && !notifiedMatches.has(matchId + '_15min')) {
+            const matchTime = new Date(match.time);
+            const now = new Date();
+            const diff = matchTime - now;
+            if (diff > 0 && diff <= 15 * 60 * 1000) {
+              sendNotification(`⏰ Скоро матч! (${sportName})`, `${myName} vs ${oppName} через 15 минут`);
+              notifiedMatches.add(matchId + '_15min'); saveNotified();
+            }
+          }
+          if (match.status === 'live' && !notifiedMatches.has(matchId + '_start')) {
+            sendNotification(`🔴 Матч начался! (${sportName})`, `${myName} vs ${oppName}`);
+            notifiedMatches.add(matchId + '_start'); saveNotified();
+          }
+          const lastScore = lastScores[matchId] || {myScore: 0, oppScore: 0};
+          if (['football', 'volleyball', 'basketball'].includes(sport)) {
+            if ((match.status === 'live' || match.status === 'finished') && (myScore !== lastScore.myScore || oppScore !== lastScore.oppScore)) {
+              const myScored = myScore > lastScore.myScore;
+              const action = sport === 'football' ? 'ГОЛ' : 'ОЧКО';
+              if (myScored) sendNotification(`⚡ ${action}! (${sportName})`, `${myName} забивает! Счёт: ${myScore}:${oppScore}`);
+              else if (oppScore > lastScore.oppScore) sendNotification(`😔 ${oppName} (${sportName})`, `${oppName} забивает. Счёт: ${myScore}:${oppScore}`);
+            }
+          }
+          lastScores[matchId] = {myScore, oppScore};
+          if (match.round === 'final' && match.status === 'upcoming' && !notifiedMatches.has(matchId + '_final')) {
+            sendNotification(`🏆 ФИНАЛ! (${sportName})`, `${myName} играет в финале Спартакиады!`);
+            notifiedMatches.add(matchId + '_final'); saveNotified();
+          }
+          if (match.status === 'finished' && !notifiedMatches.has(matchId + '_end')) {
+            const won = match.winner === myTeamId;
+            sendNotification(won ? `🎉 Победа! (${sportName})` : `😔 Поражение (${sportName})`, `${myName} ${myScore}:${oppScore} ${oppName}`);
+            notifiedMatches.add(matchId + '_end'); saveNotified();
+          }
+          if (match.status === 'finished' && match.round === 'group' && ['football', 'volleyball', 'basketball'].includes(sport)) {
+            checkGroupStandings(match, sport);
+          }
+        });
+      });
+    });
+  });
+}
+
+async function checkGroupStandings(match, sport) {
+  const groupId = match.groupId;
+  if (!groupId) return;
+  const groupNotifKey = `group_${groupId}_standings`;
+  if (notifiedMatches.has(groupNotifKey)) return;
+  const groupMatchesSnap = await db.collection("matches").where("groupId", "==", groupId).get();
+  const groupMatches = groupMatchesSnap.docs.map(d => ({id: d.id, ...d.data()}));
+  const allFinished = groupMatches.every(m => m.status === 'finished');
+  if (!allFinished) return;
+  const groupDoc = await db.collection("groups").doc(groupId).get();
+  const groupName = groupDoc.exists ? groupDoc.data().name : '?';
+  const sportName = getSportName(sport);
+  const standings = calculateGroupStandings(groupMatches);
+  for (let i = 0; i < standings.length; i++) {
+    const teamId = standings[i].teamId;
+    if (!selectedTeams.includes(teamId)) continue;
+    const place = i + 1;
+    const teamName = await getTeamName(teamId);
+    let emoji, message, extra = '';
+    if (place === 1) { emoji = '🥇'; message = `${teamName} — 1 место в группе ${groupName}!`; }
+    else if (place === 2) { emoji = '🥈'; message = `${teamName} — 2 место в группе ${groupName}!`; }
+    else if (place === 3) { emoji = '🥉'; message = `${teamName} — 3 место в группе ${groupName}`; }
+    else { emoji = '📊'; message = `${teamName} — ${place} место в группе ${groupName}`; }
+    if (standings.length === 4) extra = place <= 2 ? '\n✅ Выход в плей-офф!' : '\n❌ Вылет из турнира';
+    sendNotification(`${emoji} Итоги группы (${sportName})`, message + extra);
+  }
+  notifiedMatches.add(groupNotifKey); saveNotified();
+}
+
+function calculateGroupStandings(matches) {
+  const teamIds = new Set();
+  matches.forEach(m => { teamIds.add(m.team1); teamIds.add(m.team2); });
+  const st = {};
+  teamIds.forEach(tid => { st[tid] = {teamId:tid, played:0, won:0, drawn:0, lost:0, gf:0, ga:0, pts:0}; });
+  matches.forEach(m => {
+    const s1 = st[m.team1], s2 = st[m.team2];
+    if (!s1 || !s2) return;
+    s1.played++; s2.played++;
+    s1.gf += m.score1; s1.ga += m.score2;
+    s2.gf += m.score2; s2.ga += m.score1;
+    if (m.score1 > m.score2) { s1.won++; s1.pts += 3; s2.lost++; }
+    else if (m.score1 < m.score2) { s2.won++; s2.pts += 3; s1.lost++; }
+    else { s1.drawn++; s2.drawn++; s1.pts++; s2.pts++; }
+  });
+  return Object.values(st).sort((a,b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const da = a.gf - a.ga, db = b.gf - b.ga;
+    if (db !== da) return db - da;
+    return b.gf - a.gf;
+  });
+}
+
+function showDownloadButton() {
+  const section = document.getElementById('download-section');
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isAndroid) {
+    section.innerHTML = `<a href="/app.apk" class="apk-btn" download>📱 Скачать приложение для Android</a>`;
+    section.style.display = 'block';
+  } else if (isIOS) {
+    section.innerHTML = `<div class="ios-instruction"><h3>📱 Установка на iPhone</h3><p>1. Открой сайт в <b>Safari</b></p><p>2. Нажми <b>Поделиться</b> ⬆️</p><p>3. Выбери <b>На экран «Домой»</b></p><p style="margin:10px 0 0 0;color:#10b981;font-weight:700;">✅ Готово!</p></div>`;
+    section.style.display = 'block';
+  }
+}
+
+function getTeamName(id) { const t = teams.find(x => x.id === id); return Promise.resolve(t ? t.name : 'Команда'); }
+function getSportName(sport) { return {'football':'Футбол','volleyball':'Волейбол','basketball':'Баскетбол','tennis-m':'Теннис М','tennis-w':'Теннис Ж','darts':'Дартс','ring':'Броски','rope':'Канат'}[sport] || sport; }
+function saveNotified() { localStorage.setItem('notifiedMatches', JSON.stringify([...notifiedMatches])); }
+
+// ===== FIREBASE =====
+function setupRealtimeListeners(){
+db.collection("teams").onSnapshot(s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));calculateOverall();renderAll();updateUI()});
+db.collection("players").onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,...d.data()}));calculateOverall();renderAll();updateUI()});
+db.collection("matches").onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));calculateOverall();renderAll();updateUI()});
+db.collection("groups").onSnapshot(s=>{groups=s.docs.map(d=>({id:d.id,...d.data()}));calculateOverall();renderAll();updateUI()});
+}
+async function fbAdd(col,data){return(await db.collection(col).add(data)).id}
+async function fbUpdate(col,id,data){await db.collection(col).doc(id).update(data)}
+async function fbDelete(col,id){await db.collection(col).doc(id).delete()}
+
+function getTeamStats(teamId){
+const stats={football:{wins:0,goalsFor:0,goalsAgainst:0},volleyball:{wins:0,goalsFor:0,goalsAgainst:0},basketball:{wins:0,goalsFor:0,goalsAgainst:0},'tennis-m':{wins:0,goalsFor:0,goalsAgainst:0},'tennis-w':{wins:0,goalsFor:0,goalsAgainst:0},darts:{wins:0,goalsFor:0,goalsAgainst:0},ring:{wins:0,goalsFor:0,goalsAgainst:0},rope:{wins:0,goalsFor:0,goalsAgainst:0}};
+matches.filter(m=>m.status==='finished'&&(m.team1===teamId||m.team2===teamId)).forEach(m=>{
+if(!stats[m.sport])return;
+const isTeam1=m.team1===teamId;
+stats[m.sport].goalsFor+=isTeam1?m.score1:m.score2;
+stats[m.sport].goalsAgainst+=isTeam1?m.score2:m.score1;
+if(m.winner===teamId)stats[m.sport].wins++;
+});
+return stats;
+}
+
+function selectSpartakiada(spartakiada){
+currentSpartakiada=spartakiada;
+document.querySelectorAll('#spartakiada-selector .spartakiada-btn').forEach(btn=>{
+btn.classList.remove('active');
+if(btn.textContent===spartakiada)btn.classList.add('active');
+});
+renderHistoryOverall();
+}
+
+function calculateOverallForSpartakiada(spartakiada){
+const sportPlaces={};
+teams.forEach(t=>{sportPlaces[t.id]={football:0,volleyball:0,basketball:0,'tennis-m':0,'tennis-w':0,darts:0,ring:0,rope:0}});
+['football','volleyball','basketball','darts','ring','rope'].forEach(sport=>{
+const finishedMatches=matches.filter(m=>m.sport===sport&&m.status==='finished'&&m.round&&m.round!=='group'&&m.spartakiada===spartakiada);
+if(finishedMatches.length===0)return;
+const wins={};teams.forEach(t=>{wins[t.id]=0});
+finishedMatches.forEach(m=>{if(m.winner&&wins[m.winner]!==undefined)wins[m.winner]++});
+const sorted=teams.slice().sort((a,b)=>wins[b.id]-wins[a.id]);
+sorted.forEach((t,i)=>{sportPlaces[t.id][sport]=i+1});
+});
+const tennisMatches=matches.filter(m=>(m.sport==='tennis-m'||m.sport==='tennis-w')&&m.status==='finished'&&m.spartakiada===spartakiada);
+if(tennisMatches.length>0){
+const mWins={},wWins={};
+teams.forEach(t=>{mWins[t.id]=0;wWins[t.id]=0});
+tennisMatches.forEach(m=>{if(m.winner){if(m.sport==='tennis-m')mWins[m.winner]++;else wWins[m.winner]++}});
+const mSorted=teams.slice().sort((a,b)=>mWins[b.id]-mWins[a.id]);
+const wSorted=teams.slice().sort((a,b)=>wWins[b.id]-wWins[a.id]);
+mSorted.forEach((t,i)=>{sportPlaces[t.id]['tennis-m']=i+1});
+wSorted.forEach((t,i)=>{sportPlaces[t.id]['tennis-w']=i+1});
+}
+const result=[];
+teams.forEach(t=>{
+const mPlace=sportPlaces[t.id]['tennis-m']||teams.length;
+const wPlace=sportPlaces[t.id]['tennis-w']||teams.length;
+const places={football:sportPlaces[t.id]['football']||teams.length,volleyball:sportPlaces[t.id]['volleyball']||teams.length,basketball:sportPlaces[t.id]['basketball']||teams.length,tennis:Math.round((mPlace+wPlace)/2),darts:sportPlaces[t.id]['darts']||teams.length,ring:sportPlaces[t.id]['ring']||teams.length,rope:sportPlaces[t.id]['rope']||teams.length};
+const total=Object.values(places).reduce((sum,val)=>sum+val,0);
+result.push({...t,places,total});
+});
+result.sort((a,b)=>a.total-b.total);
+return result;
+}
+
+function renderHistoryOverall(){
+const container=document.getElementById('history-overall-container');
+if(!container)return;
+const teamsForSpartakiada=calculateOverallForSpartakiada(currentSpartakiada);
+let html=`<div class="glass-effect rounded-2xl overflow-hidden"><div class="p-4 md:p-6 border-b border-slate-700"><h2 class="text-xl md:text-2xl font-bold">🏆 Результаты ${currentSpartakiada} Спартакиады</h2><p class="text-slate-400 text-sm mt-1">Нажмите на команду для подробной статистики</p></div><div class="overflow-x-auto"><table class="stats-table min-w-[600px]"><thead><tr><th>#</th><th class="text-left">ПО</th><th>⚽</th><th>🏐</th><th>🏀</th><th>🏓</th><th>🎯</th><th>🏀</th><th>🪢</th><th class="text-yellow-400">СУММА</th></tr></thead><tbody>`;
+if(teamsForSpartakiada.length===0){
+html+='<tr><td colspan="10" class="p-4 text-center text-slate-400">Нет данных за эту спартакиаду</td></tr>';
+}else{
+teamsForSpartakiada.forEach((t,i)=>{
+const posBadge=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+const posClass=i===0?'bg-yellow-900/20':i===1?'bg-slate-600/20':i===2?'bg-amber-700/20':'';
+html+=`<tr class="${posClass}" onclick="openTeamProfile('${t.id}')"><td class="font-bold text-lg">${posBadge}</td><td class="text-left"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span class="font-semibold text-sm">${t.name}</span></div></td><td class="font-bold ${t.places.football===1?'text-yellow-400':''}">${t.places.football}</td><td class="font-bold ${t.places.volleyball===1?'text-yellow-400':''}">${t.places.volleyball}</td><td class="font-bold ${t.places.basketball===1?'text-yellow-400':''}">${t.places.basketball}</td><td class="font-bold ${t.places.tennis===1?'text-yellow-400':''}">${t.places.tennis}</td><td class="font-bold ${t.places.darts===1?'text-yellow-400':''}">${t.places.darts}</td><td class="font-bold ${t.places.ring===1?'text-yellow-400':''}">${t.places.ring}</td><td class="font-bold ${t.places.rope===1?'text-yellow-400':''}">${t.places.rope}</td><td class="font-black text-xl text-yellow-400">${t.total}</td></tr>`;
+});
+}
+html+='</tbody></table></div></div>';
+container.innerHTML=html;
+}
+
+function openTeamProfile(teamId){
+const team=teams.find(t=>t.id===teamId);
+if(!team)return;
+const stats=getTeamStats(teamId);
+const teamPlayers=players.filter(p=>p.poId===teamId);
+const achievements=team.achievements||[];
+const sportWins={};let totalWins=0;
+Object.entries(stats).forEach(([sport,data])=>{if(data.wins>0){sportWins[sport]=data.wins;totalWins+=data.wins}});
+const achievementsBySpartakiada={};
+achievements.forEach(a=>{if(!achievementsBySpartakiada[a.spartakiada])achievementsBySpartakiada[a.spartakiada]=[];achievementsBySpartakiada[a.spartakiada].push(a)});
+const order=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const spartakiadasSorted=Object.keys(achievementsBySpartakiada).sort((a,b)=>order.indexOf(b)-order.indexOf(a));
+let html=`<div class="team-profile-header"><div class="team-profile-logo">${team.shortName}</div><div><div class="team-profile-name">${team.name}</div><div class="team-profile-sub">Спартакиада Энергетиков</div></div></div><div class="p-6 space-y-6"><div><h3 class="text-lg font-bold mb-3">🏆 Достижения команды</h3><div class="grid grid-cols-2 gap-3 mb-4"><div class="team-stat-card gold"><div class="team-stat-value">${totalWins}</div><div class="team-stat-label">Всего побед</div></div><div class="team-stat-card blue"><div class="team-stat-value">${Object.keys(sportWins).length}</div><div class="team-stat-label">Видов спорта</div></div></div>${Object.keys(sportWins).length>0?`<div class="grid grid-cols-2 md:grid-cols-3 gap-2">${Object.entries(sportWins).map(([sport,wins])=>`<div class="bg-slate-800/50 rounded-lg p-3 text-center"><div class="text-xs text-slate-400 mb-1">${SPORT_FULL_NAMES[sport]}</div><div class="text-lg font-bold text-yellow-400">${wins} ${wins===1?'победа':wins<5?'победы':'побед'}</div></div>`).join('')}</div>`:'<p class="text-slate-400 text-center py-4">Пока нет побед</p>'}</div>${spartakiadasSorted.length>0?`<div><h3 class="text-lg font-bold mb-3">📅 История побед</h3><div class="space-y-3">${spartakiadasSorted.map(spart=>`<div class="bg-slate-800/50 rounded-lg p-3"><div class="text-sm font-bold text-yellow-400 mb-2">${spart} Спартакиада</div><div class="flex flex-wrap gap-1">${achievementsBySpartakiada[spart].map(a=>`<span class="achievement-badge ${a.type==='gold'?'':a.type==='silver'?'silver':'bronze'}">${a.title}</span>`).join('')}</div></div>`).join('')}</div></div>`:''}<div><h3 class="text-lg font-bold mb-3">👥 Состав команды (${teamPlayers.length} игроков)</h3>${teamPlayers.length===0?'<p class="text-slate-400 text-center py-4">Нет игроков</p>':`<div class="grid md:grid-cols-2 gap-3">${teamPlayers.map(p=>{const playerGoals=matches.filter(m=>m.status==='finished').reduce((sum,m)=>sum+(m.events||[]).filter(e=>e.playerId===p.id&&(e.type==='goal'||e.type==='attack'||e.type==='block'||e.type==='serve')).length,0);const playerCards=matches.filter(m=>m.status==='finished').reduce((sum,m)=>sum+(m.events||[]).filter(e=>e.playerId===p.id&&(e.type==='yellow'||e.type==='red')).length,0);const sp=(p.sports||[]).map(s=>SPORT_NAMES[s]).join(', ');return`<div class="player-row" onclick="openPlayerCard('${p.id}')"><div class="player-number">${p.number||'?'}</div><div class="player-info"><div class="player-name">${p.name}</div><div class="player-meta">${p.position||'—'} ${sp?'• '+sp:''}</div></div><div class="player-stats"><div class="player-stat">⚽ <b>${playerGoals}</b></div><div class="player-stat">🟨 <b>${playerCards}</b></div></div></div>`}).join('')}</div>`}</div></div>`;
+document.getElementById('team-profile-content').innerHTML=html;
+document.getElementById('team-profile-modal').classList.add('active');
+}
+
+function calculateOverall(){
+const sportPlaces={};
+teams.forEach(t=>{sportPlaces[t.id]={football:0,volleyball:0,basketball:0,'tennis-m':0,'tennis-w':0,darts:0,ring:0,rope:0}});
+['football','volleyball','basketball','darts','ring','rope'].forEach(sport=>{
+const finishedMatches=matches.filter(m=>m.sport===sport&&m.status==='finished'&&m.round&&m.round!=='group');
+if(finishedMatches.length===0)return;
+const wins={};teams.forEach(t=>{wins[t.id]=0});
+finishedMatches.forEach(m=>{if(m.winner&&wins[m.winner]!==undefined)wins[m.winner]++});
+const sorted=teams.slice().sort((a,b)=>wins[b.id]-wins[a.id]);
+sorted.forEach((t,i)=>{sportPlaces[t.id][sport]=i+1});
+});
+const tennisMatches=matches.filter(m=>(m.sport==='tennis-m'||m.sport==='tennis-w')&&m.status==='finished');
+if(tennisMatches.length>0){
+const mWins={},wWins={};
+teams.forEach(t=>{mWins[t.id]=0;wWins[t.id]=0});
+tennisMatches.forEach(m=>{if(m.winner){if(m.sport==='tennis-m')mWins[m.winner]++;else wWins[m.winner]++}});
+const mSorted=teams.slice().sort((a,b)=>mWins[b.id]-mWins[a.id]);
+const wSorted=teams.slice().sort((a,b)=>wWins[b.id]-wWins[a.id]);
+mSorted.forEach((t,i)=>{sportPlaces[t.id]['tennis-m']=i+1});
+wSorted.forEach((t,i)=>{sportPlaces[t.id]['tennis-w']=i+1});
+}
+teams.forEach(t=>{
+const mPlace=sportPlaces[t.id]['tennis-m']||teams.length;
+const wPlace=sportPlaces[t.id]['tennis-w']||teams.length;
+t.places={football:sportPlaces[t.id]['football']||teams.length,volleyball:sportPlaces[t.id]['volleyball']||teams.length,basketball:sportPlaces[t.id]['basketball']||teams.length,tennis:Math.round((mPlace+wPlace)/2),darts:sportPlaces[t.id]['darts']||teams.length,ring:sportPlaces[t.id]['ring']||teams.length,rope:sportPlaces[t.id]['rope']||teams.length};
+t.total=Object.values(t.places).reduce((sum,val)=>sum+val,0);
+});
+teams.sort((a,b)=>a.total-b.total);
+}
+
+function updateUI(){
+document.getElementById('teams-count').textContent=teams.length;
+if(isAdmin)renderAdminPOList();
+renderLiveMatches();renderUpcomingMatches();renderScorersBySport();renderRosterFilters();
+}
+
+function renderOverall(){
+const tb=document.getElementById('overall-body');
+if(teams.length===0){tb.innerHTML='<tr><td colspan="10" class="p-4 text-center text-slate-400">Пока нет данных</td></tr>';return}
+tb.innerHTML=teams.map((t,i)=>{
+const posBadge=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+const posClass=i===0?'bg-yellow-900/20':i===1?'bg-slate-600/20':i===2?'bg-amber-700/20':'';
+return`<tr class="${posClass}" onclick="openTeamProfile('${t.id}')"><td class="font-bold text-lg">${posBadge}</td><td class="text-left"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span class="font-semibold text-sm">${t.name}</span></div></td><td class="font-bold ${t.places.football===1?'text-yellow-400':''}">${t.places.football}</td><td class="font-bold ${t.places.volleyball===1?'text-yellow-400':''}">${t.places.volleyball}</td><td class="font-bold ${t.places.basketball===1?'text-yellow-400':''}">${t.places.basketball}</td><td class="font-bold ${t.places.tennis===1?'text-yellow-400':''}">${t.places.tennis}</td><td class="font-bold ${t.places.darts===1?'text-yellow-400':''}">${t.places.darts}</td><td class="font-bold ${t.places.ring===1?'text-yellow-400':''}">${t.places.ring}</td><td class="font-bold ${t.places.rope===1?'text-yellow-400':''}">${t.places.rope}</td><td class="font-black text-xl text-yellow-400">${t.total}</td></tr>`;
+}).join('');
+}
+
+function renderLiveMatches(){
+const c=document.getElementById('live-matches-container');
+const lm=matches.filter(m=>m.status==='live');
+if(lm.length===0){c.innerHTML='<p class="text-slate-400 text-center py-8">Сейчас нет LIVE матчей</p>';return}
+const roundPriority={'final':1,'third':2,'semi':3,'quarter':4,'eighth':5,'group':6};
+lm.sort((a,b)=>(roundPriority[a.round]||99)-(roundPriority[b.round]||99));
+c.innerHTML=lm.map(m=>renderLiveMatchCard(m)).join('');
+}
+
+function renderLiveMatchCard(m){
+const t1=teams.find(t=>t.id===m.team1),t2=teams.find(t=>t.id===m.team2);
+if(!t1||!t2)return'';
+const isFinal=m.round==='final',isThird=m.round==='third';
+let cardClass='live-match-card';
+if(isFinal)cardClass+=' final-live';else if(isThird)cardClass+=' third-live';
+let badgeHtml='<span class="live-badge">🔴 LIVE</span>';
+if(isFinal)badgeHtml='<span class="final-badge">🏆 ФИНАЛ • LIVE</span>';
+else if(isThird)badgeHtml='<span class="third-badge">🥉 МАТЧ ЗА 3 МЕСТО • LIVE</span>';
+else if(m.round==='semi')badgeHtml='<span class="live-badge" style="background:#8b5cf6">🔥 ПОЛУФИНАЛ • LIVE</span>';
+else if(m.round==='quarter')badgeHtml='<span class="live-badge" style="background:#06b6d4">1/4 ФИНАЛА • LIVE</span>';
+else if(m.round==='eighth')badgeHtml='<span class="live-badge" style="background:#10b981">1/8 ФИНАЛА • LIVE</span>';
+const sportLabel=isFinal?`${SPORT_NAMES[m.sport]} • 🏆 ФИНАЛ`:SPORT_NAMES[m.sport];
+return`<div class="${cardClass}" onclick="handleMatchClick('${m.id}')"><div class="flex justify-between items-center mb-3">${badgeHtml}<span class="text-slate-300 text-sm font-semibold">${sportLabel}</span></div><div class="live-match-row"><div class="live-match-team"><div class="live-match-team-logo" style="${isFinal?'background:#eab308;color:#000':''}">${t1.shortName}</div><div class="live-match-team-name" style="${isFinal?'font-size:16px':''}">${t1.name}</div></div><div class="live-match-score-box"><div class="live-match-score" style="${isFinal?'color:#eab308;font-size:32px':''}">${m.score1} : ${m.score2}</div>${m.sport==='volleyball'&&m.sets?`<div class="text-xs text-slate-400 mt-1">Сеты: ${m.sets.team1||0}:${m.sets.team2||0}</div>`:''}</div><div class="live-match-team" style="flex-direction:row-reverse"><div class="live-match-team-logo" style="${isFinal?'background:#eab308;color:#000':''}">${t2.shortName}</div><div class="live-match-team-name" style="${isFinal?'font-size:16px':''}">${t2.name}</div></div></div>${isFinal?'<div class="text-center mt-3 text-yellow-400 text-xs font-bold tracking-widest">👑 ГЛАВНЫЙ МАТЧ ТУРНИРА 👑</div>':''}</div>`;
+}
+
+function renderUpcomingMatches(){
+const c=document.getElementById('upcoming-matches-container');
+const um=matches.filter(m=>m.status==='upcoming').sort((a,b)=>new Date(a.time)-new Date(b.time)).slice(0,5);
+c.innerHTML=um.length===0?'<p class="text-slate-400 text-center py-4">Нет запланированных матчей</p>':um.map(m=>renderMatchCard(m)).join('');
+}
+
+function renderScorersBySport(){
+const c=document.getElementById('scorers-by-sport');
+const sports=['football','volleyball','basketball','darts','ring','rope'];
+let h='';
+sports.forEach(sport=>{
+const ps={};players.filter(p=>(p.sports||[]).includes(sport)).forEach(p=>{ps[p.id]={player:p,goals:0}});
+matches.filter(m=>m.sport===sport&&(m.status==='finished'||m.status==='live')).forEach(m=>{(m.events||[]).forEach(e=>{if((e.type==='goal'||e.type==='attack'||e.type==='block'||e.type==='serve')&&ps[e.playerId])ps[e.playerId].goals++})});
+const sorted=Object.values(ps).sort((a,b)=>b.goals-a.goals);
+const top=sorted[0];
+if(top&&top.goals>0){
+const team=teams.find(t=>t.id===top.player.poId);
+const isLive=matches.some(m=>m.sport===sport&&m.status==='live');
+h+=`<div class="scorer-card" onclick="openScorersTable('${sport}')"><div class="scorer-photo">${top.player.photo?`<img src="${top.player.photo}">`:''}</div><div class="scorer-info"><div class="scorer-name">${top.player.name}</div><div class="scorer-team">${team?team.name:''}</div><div class="scorer-sports"><span class="sport-badge">${SPORT_NAMES[sport]}</span>${isLive?'<span class="sport-badge" style="background:#ef4444;color:white">🔴 LIVE</span>':''}</div></div><div class="scorer-goals"><div class="scorer-goals-number">${top.goals}</div><div class="scorer-goals-label">${STAT_LABELS[sport]||'очков'}</div></div></div>`;
+}
+});
+c.innerHTML=h===''?'<p class="text-slate-400 text-center py-8">Пока нет результатов</p>':h;
+}
+
+function openScorersTable(sport){
+const ps={};players.filter(p=>(p.sports||[]).includes(sport)).forEach(p=>{ps[p.id]={player:p,goals:0}});
+matches.filter(m=>m.sport===sport&&(m.status==='finished'||m.status==='live')).forEach(m=>{(m.events||[]).forEach(e=>{if((e.type==='goal'||e.type==='attack'||e.type==='block'||e.type==='serve')&&ps[e.playerId])ps[e.playerId].goals++})});
+const sorted=Object.values(ps).filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals);
+document.getElementById('scorers-table-title').textContent=`Таблица лучших • ${SPORT_FULL_NAMES[sport]||sport}`;
+let html='<div class="space-y-2">';
+if(sorted.length===0)html+='<p class="text-center text-slate-400 py-8">Пока нет результатов</p>';
+else sorted.forEach((item,i)=>{
+const team=teams.find(t=>t.id===item.player.poId);
+const posBadge=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+html+=`<div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-3"><div class="text-2xl font-bold w-10 text-center">${posBadge}</div><div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0">${item.player.photo?`<img src="${item.player.photo}" class="w-full h-full object-cover">`:''}</div><div class="flex-1"><div class="font-bold">${item.player.name}</div><div class="text-sm text-slate-400">${team?team.name:''}</div></div><div class="text-2xl font-black text-yellow-400">${item.goals}</div></div>`;
+});
+html+='</div>';
+document.getElementById('scorers-table-content').innerHTML=html;
+document.getElementById('scorers-table-modal').classList.add('active');
+}
+
+function renderMatchCard(m){
+const t1=teams.find(t=>t.id===m.team1),t2=teams.find(t=>t.id===m.team2);
+if(!t1||!t2)return'';
+const isLive=m.status==='live';
+return`<div class="match-card ${isLive?'live-match':''}" onclick="handleMatchClick('${m.id}')"><div class="match-row"><div class="match-team" onclick="event.stopPropagation();openTeamProfile('${t1.id}')"><div class="match-team-logo">${t1.shortName}</div><div class="match-team-name">${t1.name}</div></div><div class="match-score-box"><div class="match-score">${m.status!=='upcoming'?`${m.score1} : ${m.score2}`:'VS'}</div></div><div class="match-team" style="flex-direction:row-reverse" onclick="event.stopPropagation();openTeamProfile('${t2.id}')"><div class="match-team-logo">${t2.shortName}</div><div class="match-team-name">${t2.name}</div></div></div><div class="flex justify-between items-center mt-2 text-xs"><span class="text-slate-400">${new Date(m.time).toLocaleString('ru-RU')}</span>${isLive?'<span class="live-badge">🔴 LIVE</span>':''}${m.status==='finished'?'<span class="text-green-400">✅ Завершён</span>':''}</div></div>`;
+}
+
+function calculateGroupStandings(gid){
+const g=groups.find(x=>x.id===gid);if(!g)return[];
+const st={};g.teams.forEach(tid=>{st[tid]={teamId:tid,played:0,won:0,drawn:0,lost:0,goalsFor:0,goalsAgainst:0,points:0}});
+matches.filter(m=>m.groupId===gid&&m.status==='finished').forEach(m=>{
+const s1=st[m.team1],s2=st[m.team2];if(!s1||!s2)return;
+s1.played++;s2.played++;s1.goalsFor+=m.score1;s1.goalsAgainst+=m.score2;s2.goalsFor+=m.score2;s2.goalsAgainst+=m.score1;
+if(m.score1>m.score2){s1.won++;s1.points+=3;s2.lost++}else if(m.score1<m.score2){s2.won++;s2.points+=3;s1.lost++}else{s1.drawn++;s2.drawn++;s1.points++;s2.points++}
+});
+return Object.values(st).sort((a,b)=>{if(b.points!==a.points)return b.points-a.points;const ga=a.goalsFor-a.goalsAgainst,gb=b.goalsFor-b.goalsAgainst;if(gb!==ga)return gb-ga;return b.goalsFor-a.goalsFor});
+}
+
+function renderSportGroups(sport,cid){
+const c=document.getElementById(cid);if(!c)return;
+const sg=groups.filter(g=>g.sport===sport);
+if(sg.length===0){c.innerHTML='<p class="text-slate-400 text-center py-4">Группы не созданы</p>';return}
+c.innerHTML=sg.map(g=>{
+const st=calculateGroupStandings(g.id),gm=matches.filter(m=>m.groupId===g.id);
+return`<div class="bg-slate-800/50 rounded-xl p-4"><h3 class="text-xl font-bold mb-3">Группа ${g.name}</h3><div class="overflow-x-auto mb-4"><table class="stats-table min-w-[400px]"><thead><tr><th class="text-left">#</th><th class="text-left">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody>${st.map((s,i)=>{const t=teams.find(x=>x.id===s.teamId);if(!t)return'';return`<tr class="${i<2?'bg-green-900/20':''}" onclick="openTeamProfile('${t.id}')"><td class="text-left font-bold">${i+1} ${i<2?'✓':''}</td><td class="text-left"><div class="flex items-center gap-2"><div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span class="font-semibold text-sm">${t.name}</span></div></td><td>${s.played}</td><td class="text-green-400">${s.won}</td><td class="text-yellow-400">${s.drawn}</td><td class="text-red-400">${s.lost}</td><td class="font-bold text-yellow-400">${s.points}</td></tr>`}).join('')}</tbody></table></div><div class="space-y-2"><h4 class="font-bold text-sm">Матчи:</h4>${gm.map(m=>renderMatchCard(m)).join('')}</div></div>`;
+}).join('');
+}
+
+function renderBracket(sport,cid){
+const c=document.getElementById(cid);if(!c)return;
+const pm=matches.filter(m=>m.sport===sport&&m.round&&m.round!=='group');
+if(pm.length===0){c.innerHTML='<p class="text-slate-400 text-center py-4">Плей-офф не создан</p>';return}
+const eighth=pm.filter(m=>m.round==='eighth'),quarter=pm.filter(m=>m.round==='quarter'),semi=pm.filter(m=>m.round==='semi'),third=pm.find(m=>m.round==='third'),final=pm.find(m=>m.round==='final');
+let h='<div class="bracket-wrapper"><div class="bracket">';
+if(eighth.length>0){h+='<div class="bracket-round"><div class="bracket-round-title">1/8 ФИНАЛА</div>';eighth.forEach(m=>{h+=renderBracketMatch(m)});h+='</div>'}
+if(quarter.length>0){h+='<div class="bracket-round"><div class="bracket-round-title">1/4 ФИНАЛА</div>';quarter.forEach(m=>{h+=renderBracketMatch(m)});h+='</div>'}
+if(semi.length>0){h+='<div class="bracket-round"><div class="bracket-round-title">1/2 ФИНАЛА</div>';semi.forEach(m=>{h+=renderBracketMatch(m)});h+='</div>'}
+h+='<div class="bracket-round">';
+if(final){h+='<div class="bracket-round-title" style="color:#eab308;font-size:16px">🏆 ФИНАЛ 🏆</div>';h+=renderBracketMatch(final,true,'final-match')}
+if(third){h+='<div class="bracket-round-title" style="color:#f97316;margin-top:30px">🥉 МАТЧ ЗА 3 МЕСТО</div>';h+=renderBracketMatch(third,false,'third-match')}
+h+='</div></div></div>';c.innerHTML=h;
+}
+
+function renderBracketMatch(m,isFinal=false,extraClass=''){
+const t1=teams.find(t=>t.id===m.team1),t2=teams.find(t=>t.id===m.team2);
+if(!t1||!t2)return'';
+const w1=m.winner===m.team1,w2=m.winner===m.team2,fin=m.status==='finished',liv=m.status==='live';
+const cls=isFinal?'final-match':extraClass;
+return`<div class="bracket-match-wrapper"><div class="bracket-match ${cls}" onclick="handleMatchClick('${m.id}')"><div class="bracket-team ${w1?'winner':''} ${fin&&!w1?'loser':''}"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t1.shortName}</div><div class="font-bold text-sm">${t1.name}</div></div><div class="text-xl font-black">${fin||liv?m.score1:'-'}</div></div><div class="bracket-team ${w2?'winner':''} ${fin&&!w2?'loser':''}"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t2.shortName}</div><div class="font-bold text-sm">${t2.name}</div></div><div class="text-xl font-black">${fin||liv?m.score2:'-'}</div></div>${liv?'<div class="text-center text-red-400 text-xs py-2 font-bold" style="animation:pulse 1.5s infinite">🔴 LIVE</div>':''}${fin&&m.winner?`<div class="text-center text-green-400 text-xs py-2 font-bold">🏆 ${teams.find(t=>t.id===m.winner).shortName}</div>`:''}</div></div>`;
+}
+
+function handleMatchClick(id){
+const m=matches.find(x=>x.id===id);if(!m)return;
+if(isAdmin&&m.status!=='finished')openMatchScore(id);else openMatchProtocol(id);
+}
+
+function openMatchProtocol(id){
+const m=matches.find(x=>x.id===id);if(!m)return;
+const t1=teams.find(t=>t.id===m.team1),t2=teams.find(t=>t.id===m.team2);
+const ev=m.events||[];
+let eh=ev.length===0?'<p class="text-slate-400 text-sm text-center py-4">Событий пока нет</p>':ev.sort((a,b)=>a.minute-b.minute).map(e=>{
+const p=players.find(x=>x.id===e.playerId),t=p?teams.find(x=>x.id===p.poId):null;
+let ic='',tx='',cl='';
+if(e.type==='goal'){ic='⚽';tx=`Гол/Очко: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='attack'){ic='💥';tx=`Атака: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='block'){ic='🛡️';tx=`Блок: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='serve'){ic='🎯';tx=`Эйс: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='yellow'){ic='🟨';tx=`Жёлтая: ${p?p.name:'Игрок'}`;cl='event-yellow'}
+else if(e.type==='red'){ic='🟥';tx=`Красная: ${p?p.name:'Игрок'}`;cl='event-red'}
+return`<div class="event-item ${cl}"><div class="event-minute">${e.minute}'</div><div class="flex-1 text-sm">${ic} ${tx} <span class="text-slate-400">(${t?t.shortName:''})</span></div></div>`;
+}).join('');
+const st=m.status==='live'?'<span class="live-badge">🔴 LIVE</span>':m.status==='finished'?'<span class="text-green-400 font-bold">✅ Завершён</span>':'<span class="text-blue-400">⏳ Ожидает</span>';
+document.getElementById('match-protocol-content').innerHTML=`<div class="text-center mb-4"><div class="mb-2">${st}</div><div class="text-sm text-slate-400">${new Date(m.time).toLocaleString('ru-RU')}</div></div><div class="flex items-center justify-between mb-4"><div class="text-center flex-1"><div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-2">${t1.shortName}</div><div class="font-bold text-sm">${t1.name}</div></div><div class="px-4"><div class="text-4xl md:text-5xl font-black">${m.status!=='upcoming'?m.score1:0} : ${m.status!=='upcoming'?m.score2:0}</div></div><div class="text-center flex-1"><div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-2">${t2.shortName}</div><div class="font-bold text-sm">${t2.name}</div></div></div><div class="bg-slate-800/50 rounded-xl p-4"><h4 class="font-bold mb-3">📋 События матча</h4><div class="space-y-2 max-h-64 overflow-y-auto">${eh}</div></div>${isAdmin&&m.status!=='finished'?`<button onclick="closeModal('match-protocol-modal');openMatchScore('${m.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 py-3 rounded-lg font-bold mt-4">✏️ Редактировать</button>`:''}`;
+document.getElementById('match-protocol-modal').classList.add('active');
+}
+
+function openMatchScore(id){
+if(!isAdmin){alert('Войдите как администратор!');return}
+const m=matches.find(x=>x.id===id);if(!m)return;
+const t1=teams.find(t=>t.id===m.team1),t2=teams.find(t=>t.id===m.team2);
+const tp1=players.filter(p=>p.poId===m.team1&&(p.sports||[]).includes(m.sport));
+const tp2=players.filter(p=>p.poId===m.team2&&(p.sports||[]).includes(m.sport));
+let setsHtml='';
+if(m.sport==='volleyball'){
+const sets=m.sets||{team1:0,team2:0};
+setsHtml=`<div class="bg-slate-800/50 rounded-xl p-3 mb-4"><h4 class="font-bold mb-2 text-sm">📊 Сеты</h4><div class="grid grid-cols-2 gap-3"><div><label class="block text-sm text-slate-400 mb-1">Сеты ${t1.shortName}</label><input type="number" id="sets1-input" value="${sets.team1||0}" min="0" max="5" class="form-input text-xl font-bold text-center"></div><div><label class="block text-sm text-slate-400 mb-1">Сеты ${t2.shortName}</label><input type="number" id="sets2-input" value="${sets.team2||0}" min="0" max="5" class="form-input text-xl font-bold text-center"></div></div></div>`;
+}
+let eventOptions='<option value="goal">⚽ Гол/Очко</option><option value="yellow">🟨 Жёлтая</option><option value="red">🟥 Красная</option>';
+if(m.sport==='volleyball')eventOptions='<option value="attack">💥 Атака</option><option value="block">🛡️ Блок</option><option value="serve">🎯 Эйс</option><option value="yellow">🟨 Жёлтая</option><option value="red">🟥 Красная</option>';
+document.getElementById('match-score-content').innerHTML=`<div class="text-center mb-4"><div class="flex items-center justify-between mb-4"><div class="text-center flex-1"><div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-2">${t1.shortName}</div><div class="font-bold text-sm">${t1.name}</div></div><div class="px-4"><div class="text-4xl md:text-5xl font-black">${m.score1} : ${m.score2}</div></div><div class="text-center flex-1"><div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-2">${t2.shortName}</div><div class="font-bold text-sm">${t2.name}</div></div></div></div><div class="grid grid-cols-2 gap-3 mb-4"><div><label class="block text-sm text-slate-400 mb-1">${t1.name}</label><input type="number" id="score1-input" value="${m.score1}" min="0" class="form-input text-2xl font-bold text-center"></div><div><label class="block text-sm text-slate-400 mb-1">${t2.name}</label><input type="number" id="score2-input" value="${m.score2}" min="0" class="form-input text-2xl font-bold text-center"></div></div>${setsHtml}<div class="bg-slate-800/50 rounded-xl p-3 mb-4"><h4 class="font-bold mb-2 text-sm">➕ Добавить событие</h4><div class="grid grid-cols-4 gap-2 mb-2"><select id="event-player" class="form-input text-sm"><option value="">Игрок</option>${[...tp1,...tp2].map(p=>`<option value="${p.id}">${p.name} ${p.number?'(№'+p.number+')':''}</option>`).join('')}</select><select id="event-type" class="form-input text-sm">${eventOptions}</select><input type="number" id="event-minute" placeholder="Мин/Сет" min="1" max="120" class="form-input text-sm"><button onclick="addMatchEvent()" class="bg-blue-600 py-2 rounded-lg font-bold text-sm">Добавить</button></div></div><div class="bg-slate-800/50 rounded-xl p-3 mb-4"><h4 class="font-bold mb-2 text-sm">📋 События</h4><div id="match-events-list" class="space-y-2 max-h-40 overflow-y-auto"></div></div><div class="flex gap-2"><button onclick="updateMatchScore('${m.id}','live')" class="flex-1 bg-red-600 hover:bg-red-700 py-3 rounded-lg font-bold">🔴 LIVE</button><button onclick="updateMatchScore('${m.id}','finished')" class="flex-1 bg-green-600 hover:bg-green-700 py-3 rounded-lg font-bold">✅ Завершить</button></div>`;
+currentMatchEvents=m.events?JSON.parse(JSON.stringify(m.events)):[];
+renderMatchEvents();
+document.getElementById('match-score-modal').classList.add('active');
+}
+
+function renderMatchEvents(){
+const c=document.getElementById('match-events-list');if(!c)return;
+if(currentMatchEvents.length===0){c.innerHTML='<p class="text-slate-400 text-sm">Пока нет событий</p>';return}
+c.innerHTML=currentMatchEvents.sort((a,b)=>a.minute-b.minute).map((e,i)=>{
+const p=players.find(x=>x.id===e.playerId),t=p?teams.find(x=>x.id===p.poId):null;
+let ic='',tx='',cl='';
+if(e.type==='goal'){ic='⚽';tx=`Гол/Очко: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='attack'){ic='💥';tx=`Атака: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='block'){ic='🛡️';tx=`Блок: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='serve'){ic='🎯';tx=`Эйс: ${p?p.name:'Игрок'}`;cl='event-goal'}
+else if(e.type==='yellow'){ic='🟨';tx=`Жёлтая: ${p?p.name:'Игрок'}`;cl='event-yellow'}
+else if(e.type==='red'){ic='🟥';tx=`Красная: ${p?p.name:'Игрок'}`;cl='event-red'}
+return`<div class="event-item ${cl}"><div class="event-minute">${e.minute}'</div><div class="flex-1 text-sm">${ic} ${tx} <span class="text-slate-400">(${t?t.shortName:''})</span></div><button onclick="removeMatchEvent(${i})" class="text-red-400 text-xs">✕</button></div>`;
+}).join('');
+}
+
+function addMatchEvent(){
+const pid=document.getElementById('event-player').value,et=document.getElementById('event-type').value,mn=parseInt(document.getElementById('event-minute').value);
+if(!pid||!mn){alert('Выберите игрока и укажите минуту!');return}
+currentMatchEvents.push({minute:mn,type:et,playerId:pid});renderMatchEvents();document.getElementById('event-minute').value='';
+}
+function removeMatchEvent(i){currentMatchEvents.splice(i,1);renderMatchEvents()}
+
+async function updateMatchScore(id,status){
+const m=matches.find(x=>x.id===id);if(!m)return;
+const s1=parseInt(document.getElementById('score1-input').value)||0,s2=parseInt(document.getElementById('score2-input').value)||0;
+let w=null;if(s1>s2)w=m.team1;else if(s2>s1)w=m.team2;
+const updateData={score1:s1,score2:s2,status,events:currentMatchEvents,winner:w};
+if(m.sport==='volleyball'){
+const sets1=parseInt(document.getElementById('sets1-input').value)||0;
+const sets2=parseInt(document.getElementById('sets2-input').value)||0;
+updateData.sets={team1:sets1,team2:sets2};
+if(sets1===sets2&&status==='finished'){alert('В волейболе не может быть ничьей!');return}
+}
+await fbUpdate('matches',id,updateData);
+closeModal('match-score-modal');
+if(status==='live')alert('🔴 МАТЧ НАЧАЛСЯ LIVE!');else alert('Матч завершён.');
+}
+
+function renderTennisLeague(sport,cid){
+const c=document.getElementById(cid);if(!c)return;
+const lm=matches.filter(m=>m.sport===sport);
+const st={};teams.forEach(t=>{const hp=players.some(p=>p.poId===t.id&&(p.sports||[]).includes(sport));st[t.id]={teamId:t.id,played:0,won:0,lost:0,points:0,hasPlayer:hp}});
+lm.filter(m=>m.status==='finished').forEach(m=>{const s1=st[m.team1],s2=st[m.team2];if(!s1||!s2)return;s1.played++;s2.played++;if(m.score1>m.score2){s1.won++;s1.points+=2;s2.lost++}else if(m.score2>m.score1){s2.won++;s2.points+=2;s1.lost++}});
+const sorted=Object.values(st).filter(s=>s.hasPlayer).sort((a,b)=>b.points-a.points||b.won-a.won);
+if(sorted.length===0){c.innerHTML='<p class="text-slate-400 text-center py-4">Нет данных</p>';return}
+let h=`<div class="bg-slate-800/50 rounded-xl p-3 mb-3"><table class="stats-table"><thead><tr><th class="text-left">#</th><th class="text-left">ПО</th><th>И</th><th>В</th><th>П</th><th class="text-yellow-400">О</th></tr></thead><tbody>`;
+sorted.forEach((s,i)=>{const t=teams.find(x=>x.id===s.teamId);const b=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);h+=`<tr class="${i<3?'bg-green-900/10':''}" onclick="openTeamProfile('${t.id}')"><td class="text-left font-bold">${b}</td><td class="text-left"><div class="flex items-center gap-2"><div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span class="font-semibold text-sm">${t.name}</span></div></td><td>${s.played}</td><td class="text-green-400">${s.won}</td><td class="text-red-400">${s.lost}</td><td class="font-bold text-yellow-400">${s.points}</td></tr>`});
+h+='</tbody></table></div><h4 class="font-bold mb-2 text-sm">Матчи:</h4><div class="space-y-2">';lm.forEach(m=>{h+=renderMatchCard(m)});h+='</div>';c.innerHTML=h;
+}
+
+function renderRosterFilters(){
+const poContainer=document.getElementById('po-filters');
+const sportContainer=document.getElementById('sport-filters');
+poContainer.innerHTML=`<button class="filter-chip po-chip ${selectedPOFilters.size===0?'active':''}" onclick="togglePOFilter('all')">Все ПО</button>`+teams.map(t=>`<button class="filter-chip po-chip ${selectedPOFilters.has(t.id)?'active':''}" onclick="togglePOFilter('${t.id}')">${t.name}</button>`).join('');
+const sports=['football','volleyball','basketball','tennis-m','tennis-w','darts','ring','rope'];
+sportContainer.innerHTML=`<button class="filter-chip sport-chip ${selectedSportFilters.size===0?'active':''}" onclick="toggleSportFilter('all')">Все виды</button>`+sports.map(s=>`<button class="filter-chip sport-chip ${selectedSportFilters.has(s)?'active':''}" onclick="toggleSportFilter('${s}')">${SPORT_NAMES[s]}</button>`).join('');
+renderRosters();
+}
+function togglePOFilter(poId){if(poId==='all'){selectedPOFilters.clear()}else{if(selectedPOFilters.has(poId))selectedPOFilters.delete(poId);else selectedPOFilters.add(poId)}renderRosterFilters()}
+function toggleSportFilter(sport){if(sport==='all'){selectedSportFilters.clear()}else{if(selectedSportFilters.has(sport))selectedSportFilters.delete(sport);else selectedSportFilters.add(sport)}renderRosterFilters()}
+
+function renderRosters(){
+const c=document.getElementById('rosters-list');
+let fp=players;
+if(selectedPOFilters.size>0)fp=fp.filter(p=>selectedPOFilters.has(p.poId));
+if(selectedSportFilters.size>0)fp=fp.filter(p=>(p.sports||[]).some(s=>selectedSportFilters.has(s)));
+if(fp.length===0){c.innerHTML='<p class="text-slate-400 text-center py-8 col-span-full">Нет игроков по выбранным фильтрам</p>';return}
+c.innerHTML=fp.map(p=>{
+const t=teams.find(x=>x.id===p.poId);
+const sp=(p.sports||[]).map(s=>`<span class="sport-badge">${SPORT_NAMES[s]||s}</span>`).join('');
+return`<div class="roster-player-card" onclick="openPlayerCard('${p.id}')"><div class="roster-player-photo">${p.photo?`<img src="${p.photo}">`:''}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${p.name}</div><div class="text-xs text-slate-400 truncate">${t?t.name:''} ${p.number?'• №'+p.number:''}</div><div class="flex flex-wrap gap-1 mt-1">${sp}</div></div></div>`;
+}).join('');
+}
+
+function openPlayerCard(id){
+const p=players.find(x=>x.id===id);if(!p)return;
+const t=teams.find(x=>x.id===p.poId);
+const sp=(p.sports||[]).map(s=>`<span class="sport-badge">${SPORT_NAMES[s]||s}</span>`).join('');
+document.getElementById('player-card-content').innerHTML=`<div class="text-center"><div class="w-[120px] h-[213px] bg-blue-600 rounded-xl mx-auto mb-4 overflow-hidden border-2 border-blue-400/30 shadow-lg">${p.photo?`<img src="${p.photo}" class="w-full h-full object-cover">`:'<div class="w-full h-full flex items-center justify-center text-4xl">👤</div>'}</div><h3 class="text-2xl font-black mb-2">${p.name}</h3><div class="text-blue-300 mb-4">${t?t.name:''}</div><div class="bg-slate-800/50 rounded-xl p-4 mb-4"><div class="grid grid-cols-2 gap-4 text-sm"><div><div class="text-slate-400 text-xs">Должность</div><div class="font-bold">${p.position||'—'}</div></div><div><div class="text-slate-400 text-xs">Номер на футболке</div><div class="font-bold">${p.number||'—'}</div></div></div></div><div><div class="text-slate-400 text-xs mb-2">Виды спорта:</div><div class="flex flex-wrap gap-2 justify-center">${sp||'<span class="text-slate-500">Не указаны</span>'}</div></div></div>`;
+document.getElementById('player-card-modal').classList.add('active');
+}
+
+document.getElementById('reg-player-photo').addEventListener('change',function(e){
+const f=e.target.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=function(ev){const pv=document.getElementById('photo-preview');pv.innerHTML=`<img src="${ev.target.result}">`;pv.classList.remove('hidden')};
+r.readAsDataURL(f);
+});
+
+function addRegPlayer(){
+const name=document.getElementById('reg-player-name').value,pos=document.getElementById('reg-player-position').value,num=document.getElementById('reg-player-number').value,pf=document.getElementById('reg-player-photo').files[0],sp=Array.from(document.querySelectorAll('.reg-sport-checkbox:checked')).map(c=>c.value);
+if(!name){alert('Введите ФИ игрока!');return}
+if(sp.length===0){alert('Выберите хотя бы 1 вид спорта!');return}
+if(sp.length>3){alert('Максимум 3 вида спорта!');return}
+if(!pf){alert('Фото обязательно!');return}
+const r=new FileReader();
+r.onload=function(ev){
+regPlayers.push({name,position:pos,number:parseInt(num)||0,photo:ev.target.result,sports:sp});
+renderRegPlayersList();
+document.getElementById('reg-player-name').value='';document.getElementById('reg-player-position').value='';document.getElementById('reg-player-number').value='';document.getElementById('reg-player-photo').value='';document.getElementById('photo-preview').classList.add('hidden');
+document.querySelectorAll('.reg-sport-checkbox').forEach(c=>c.checked=false);
+};
+r.readAsDataURL(pf);
+}
+
+function renderRegPlayersList(){
+const c=document.getElementById('reg-players-list');
+if(regPlayers.length===0){c.innerHTML='';return}
+c.innerHTML='<h3 class="font-bold mb-2">Добавленные игроки:</h3>'+regPlayers.map((p,i)=>`<div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-3"><img src="${p.photo}" class="w-12 h-12 rounded-full object-cover"><div class="flex-1"><div class="font-bold">${p.name}</div><div class="text-xs text-slate-400">${p.position||'—'} ${p.number?'• №'+p.number:''}</div><div class="flex gap-1 mt-1">${p.sports.map(s=>`<span class="sport-badge">${SPORT_NAMES[s]}</span>`).join('')}</div></div><button onclick="removeRegPlayer(${i})" class="text-red-400 hover:text-red-300">✕</button></div>`).join('');
+}
+function removeRegPlayer(i){regPlayers.splice(i,1);renderRegPlayersList()}
+
+async function submitTeamRegistration(){
+const tn=document.getElementById('reg-team-name').value,ts=document.getElementById('reg-team-short').value,tp=document.getElementById('reg-team-password').value;
+if(!tn||!ts){alert('Заполните название команды!');return}
+if(ts.length<2||ts.length>4){alert('Короткое название 2-4 буквы!');return}
+if(!tp){alert('Придумайте пароль!');return}
+if(regPlayers.length===0){alert('Добавьте хотя бы 1 игрока!');return}
+if(tp===ADMIN_PASSWORD){alert('Этот пароль занят!');return}
+const tid=await fbAdd('teams',{name:tn,shortName:ts.toUpperCase(),password:tp,places:{football:0,volleyball:0,basketball:0,tennis:0,darts:0,ring:0,rope:0},achievements:[]});
+for(const p of regPlayers)await fbAdd('players',{poId:tid,name:p.name,position:p.position,number:p.number,photo:p.photo,sports:p.sports});
+alert(`Команда "${tn}" зарегистрирована! Игроков: ${regPlayers.length}`);
+document.getElementById('reg-team-name').value='';document.getElementById('reg-team-short').value='';document.getElementById('reg-team-password').value='';
+regPlayers=[];renderRegPlayersList();showPage('home');
+}
+
+async function adminAddAchievement(){
+const poId=document.getElementById('admin-achievement-po').value;
+const title=document.getElementById('admin-achievement-title').value;
+const spartakiada=document.getElementById('admin-achievement-spartakiada').value;
+const type=document.getElementById('admin-achievement-type').value;
+if(!poId){alert('Выберите ПО!');return}
+if(!title){alert('Введите название достижения!');return}
+const team=teams.find(t=>t.id===poId);if(!team)return;
+const achievements=team.achievements||[];
+achievements.push({title,spartakiada,type});
+await fbUpdate('teams',poId,{achievements});
+document.getElementById('admin-achievement-title').value='';
+alert(`Достижение добавлено: ${title} (${spartakiada} Спартакиада)!`);
+}
+
+async function adminAddPlayerToPO(){
+const poId=document.getElementById('admin-add-player-po').value;
+const name=document.getElementById('admin-add-player-name').value;
+const position=document.getElementById('admin-add-player-position').value;
+const number=parseInt(document.getElementById('admin-add-player-number').value)||0;
+const photo=document.getElementById('admin-add-player-photo').value;
+const sports=Array.from(document.querySelectorAll('.admin-sport-checkbox:checked')).map(c=>c.value);
+if(!poId){alert('Выберите ПО!');return}
+if(!name){alert('Введите ФИ игрока!');return}
+if(sports.length===0){alert('Выберите хотя бы 1 вид спорта!');return}
+if(sports.length>3){alert('Максимум 3 вида спорта!');return}
+await fbAdd('players',{poId,name,position,number,photo,sports});
+document.getElementById('admin-add-player-name').value='';document.getElementById('admin-add-player-position').value='';document.getElementById('admin-add-player-number').value='';document.getElementById('admin-add-player-photo').value='';
+document.querySelectorAll('.admin-sport-checkbox').forEach(c=>c.checked=false);
+alert(`Игрок "${name}" добавлен в ${teams.find(t=>t.id===poId)?.name||'команду'}!`);
+}
+
+function renderAdminPOList(){
+document.getElementById('admin-po-list').innerHTML=teams.map(t=>{
+const tp=players.filter(p=>p.poId===t.id);
+const achievements=(t.achievements||[]).map(a=>`${a.title} (${a.spartakiada})`).join(', ');
+return`<div class="bg-slate-900/50 rounded-lg p-3"><div class="flex items-center justify-between mb-2"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span class="font-semibold text-sm">${t.name}</span></div><button onclick="deletePO('${t.id}')" class="bg-red-600 px-3 py-1 rounded text-xs">Удалить</button></div>${achievements?`<div class="text-xs text-yellow-400 mb-2">🏆 ${achievements}</div>`:''}${tp.length>0?`<div class="ml-10 space-y-1">${tp.map(p=>`<div class="flex items-center justify-between text-sm"><span class="text-slate-300">${p.name} <span class="text-slate-500 text-xs">(${(p.sports||[]).map(s=>SPORT_NAMES[s]).join(', ')})</span></span><button onclick="deletePlayer('${p.id}')" class="text-red-400 text-xs">✕</button></div>`).join('')}</div>`:'<div class="ml-10 text-slate-500 text-xs">Нет игроков</div>'}</div>`;
+}).join('');
+const to=teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+document.getElementById('admin-add-player-po').innerHTML='<option value="">Выберите ПО</option>'+to;
+document.getElementById('admin-achievement-po').innerHTML='<option value="">Выберите ПО</option>'+to;
+document.getElementById('admin-playoff-team1').innerHTML='<option value="">Команда 1</option>'+to;
+document.getElementById('admin-playoff-team2').innerHTML='<option value="">Команда 2</option>'+to;
+const gc=document.getElementById('admin-group-teams');
+if(gc)gc.innerHTML='<p class="text-slate-400 text-xs mb-2">Выберите команды:</p>'+teams.map(t=>`<label class="flex items-center gap-2 p-2 bg-slate-900/50 rounded cursor-pointer text-sm"><input type="checkbox" value="${t.id}" class="group-team-checkbox"><div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center font-bold text-xs">${t.shortName}</div><span>${t.name}</span></label>`).join('');
+}
+
+async function adminAddPO(){
+const n=document.getElementById('admin-po-name').value,s=document.getElementById('admin-po-short').value;
+if(!n||!s){alert('Заполните название!');return}
+if(s.length<2||s.length>4){alert('Код должен быть 2-4 буквы!');return}
+await fbAdd('teams',{name:n,shortName:s.toUpperCase(),places:{football:0,volleyball:0,basketball:0,tennis:0,darts:0,ring:0,rope:0},achievements:[]});
+document.getElementById('admin-po-name').value='';document.getElementById('admin-po-short').value='';alert('ПО добавлено!');
+}
+
+async function deletePO(id){
+if(!confirm('Удалить ПО?'))return;
+const tm=matches.filter(m=>m.team1===id||m.team2===id);for(const m of tm)await fbDelete('matches',m.id);
+const tp=players.filter(p=>p.poId===id);for(const p of tp)await fbDelete('players',p.id);
+await fbDelete('teams',id);
+}
+async function deletePlayer(id){if(!confirm('Удалить игрока?'))return;await fbDelete('players',id)}
+
+async function adminAddGroup(){
+const sp=document.getElementById('admin-group-sport').value;
+const gn=document.getElementById('admin-group-name').value.trim().toUpperCase();
+const spartakiada=document.getElementById('admin-group-spartakiada').value;
+if(!gn){alert('Введите название группы!');return}
+const st=Array.from(document.querySelectorAll('.group-team-checkbox:checked')).map(c=>c.value);
+if(st.length<2){alert('Минимум 2 команды!');return}
+const gid=await fbAdd('groups',{sport:sp,name:gn,teams:st,spartakiada:spartakiada});
+for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++)await fbAdd('matches',{sport:sp,groupId:gid,round:'group',team1:st[i],team2:st[j],score1:0,score2:0,time:new Date().toISOString(),status:'upcoming',events:[],winner:null,spartakiada:spartakiada});
+document.getElementById('admin-group-name').value='';document.querySelectorAll('.group-team-checkbox').forEach(c=>c.checked=false);
+alert(`Группа ${gn} создана для ${spartakiada} Спартакиады!`);
+}
+
+async function adminAddPlayoffMatch(){
+const sp=document.getElementById('admin-playoff-sport').value;
+const r=document.getElementById('admin-playoff-round').value;
+const t1=document.getElementById('admin-playoff-team1').value;
+const t2=document.getElementById('admin-playoff-team2').value;
+const ti=document.getElementById('admin-playoff-time');
+const spartakiada=document.getElementById('admin-match-spartakiada').value;
+if(!t1||!t2){alert('Выберите команды!');return}
+if(t1===t2){alert('Выберите разные команды!');return}
+const time=sp==='rope'?(ti.value||new Date().toISOString()):ti.value;
+if(!time&&sp!=='rope'){alert('Укажите время!');return}
+await fbAdd('matches',{sport:sp,round:r,team1:t1,team2:t2,score1:0,score2:0,time,status:'upcoming',events:[],winner:null,spartakiada:spartakiada});
+alert(`Матч создан для ${spartakiada} Спартакиады!`);
+}
+
+function showPage(pn){
+document.querySelectorAll('.page-content').forEach(e=>e.classList.add('hidden'));
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+const pg=document.getElementById('page-'+pn);if(pg)pg.classList.remove('hidden');
+const bt=document.getElementById('btn-'+pn);if(bt)bt.classList.add('active');
+window.scrollTo(0,0);
+if(pn==='rosters'){renderRosterFilters()}
+if(pn==='history'){renderHistoryOverall()}
+}
+
+function showAdminLogin(){if(isAdmin)showPage('admin');else document.getElementById('admin-login-modal').classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function loginAdmin(){
+const p=document.getElementById('admin-password').value;
+if(p===ADMIN_PASSWORD){isAdmin=true;closeModal('admin-login-modal');document.getElementById('admin-password').value='';renderAdminPOList();showPage('admin')}
+else alert('Неверный пароль!');
+}
+function logout(){isAdmin=false;showPage('home')}
+
+function renderAll(){
+renderOverall();
+renderSportGroups('football','football-groups');renderBracket('football','football-playoff');
+renderSportGroups('volleyball','volleyball-groups');renderBracket('volleyball','volleyball-playoff');
+renderSportGroups('basketball','basketball-groups');renderBracket('basketball','basketball-playoff');
+renderTennisLeague('tennis-m','tennis-m-table');renderTennisLeague('tennis-w','tennis-w-table');
+renderBracket('darts','darts-playoff');renderBracket('ring','ring-playoff');renderBracket('rope','rope-playoff');
+}
+
+function init(){
+setupRealtimeListeners();
+setTimeout(()=>{document.getElementById('sync-indicator').style.display='flex'},1500);
+checkFirstLaunch();
+}
+
+init();
+</script>
+</body>
+</html>
