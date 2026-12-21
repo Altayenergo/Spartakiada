@@ -304,7 +304,7 @@ const STAT_LABELS={'football':'голов','volleyball':'очков','basketball
 
 // ===== PWA + УВЕДОМЛЕНИЯ =====
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW OK')).catch(err => console.log('SW err:', err));
+  navigator.serviceWorker.register('./sw.js').then(reg => console.log('SW OK')).catch(err => console.log('SW err:', err));
 }
 
 let selectedTeams = JSON.parse(localStorage.getItem('selectedTeams') || '[]');
@@ -312,22 +312,22 @@ let notifiedMatches = new Set(JSON.parse(localStorage.getItem('notifiedMatches')
 let lastScores = {};
 
 function checkFirstLaunch() {
-  // Проверяем есть ли команды в базе
   db.collection("teams").get().then(snap => {
     if (snap.empty) {
-      // Команд нет — сразу показываем сайт + подсказку
+      // Нет команд — пускаем сразу, показываем подсказку
       document.getElementById('team-select-screen').style.display = 'none';
       showDownloadButton();
-      // Показываем подсказку
       setTimeout(() => {
-        alert('👋 Добро пожаловать!\n\nСначала добавь команды через админку:\n1. Нажми "🔧 Админ" в меню\n2. Пароль: admin2026\n3. Добавь ПО и игроков\n4. После этого выбери команды для отслеживания');
+        alert('👋 Добро пожаловать!\n\nКоманд пока нет.\nДобавь их через админку:\n1. Кнопка "🔧 Админ"\n2. Пароль: admin2026\n3. Добавь ПО и игроков\n\nПотом можно будет выбрать команды для уведомлений.');
       }, 1000);
     } else {
-      // Команды есть — показываем выбор
       if (selectedTeams.length === 0) showTeamSelect();
       else startTracking();
       showDownloadButton();
     }
+  }).catch(err => {
+    console.log('Ошибка Firebase:', err);
+    document.getElementById('team-select-screen').style.display = 'none';
   });
 }
 
