@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Генератор иконок</title>
+</head>
+<body>
+  <h2>Генератор иконок для Спартакиады</h2>
+  <p>Нажми кнопку ниже чтобы скачать все иконки</p>
+  <button onclick="generateIcons()" style="padding: 20px; font-size: 18px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer;">
+    ⚡ Сгенерировать иконки
+  </button>
+  <div id="status"></div>
+
+  <script>
+    function generateIcons() {
+      const sizes = [
+        { name: 'apple-touch-icon.png', size: 180 },
+        { name: 'apple-touch-icon-152x152.png', size: 152 },
+        { name: 'apple-touch-icon-120x120.png', size: 120 },
+        { name: 'icon-192x192.png', size: 192 },
+        { name: 'icon-512x512.png', size: 512 }
+      ];
+
+      sizes.forEach(({ name, size }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Синий фон
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(0, 0, size, size);
+
+        // Молния
+        ctx.fillStyle = 'white';
+        ctx.font = `bold ${size * 0.7}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', size / 2, size / 2);
+
+        // Скачивание
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+
+      document.getElementById('status').innerHTML = '<p style="color: green; font-size: 18px;">✅ Иконки скачаны! Загрузи их на GitHub.</p>';
+    }
+  </script>
+</body>
+</html>
